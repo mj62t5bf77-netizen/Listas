@@ -1,0 +1,1270 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gemelo Digital Box Rojo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: consola de control clínico. Cabecera con caso y triaje, banda de control temporal,
+   tres columnas (monitor · cronograma · recursos y registro) y debajo indicadores, escenarios "¿y si…?" y Monte Carlo. */
+:root{
+  --bg:#ECEFF2; --surface:#FFFFFF; --surface-2:#F4F6F8; --ink:#131B23; --muted:#56626D; --line:#D2D9E0;
+  --accent:#C8102E; --accent-ink:#FFFFFF; --focus:#2463C7;
+  --ok:#17804A; --warn:#A86400; --bad:#C8102E;
+  --ph-tri:#C8102E; --ph-est:#2463C7; --ph-diag:#0E8571; --ph-trat:#7446C9; --ph-dec:#B07400; --ph-tras:#4F5E6E;
+  --hatch:#8B97A2;
+  /* Monitor: dispositivo, siempre oscuro */
+  --mon-bg:#081014; --mon-panel:#0D171D; --mon-line:#1C2B34; --mon-ink:#BFCBD3; --mon-dim:#6D7F8A;
+  --mon-hr:#3BE07A; --mon-spo2:#39D3F2; --mon-bp:#FF6B7A; --mon-rr:#F5D04A; --mon-t:#F4A261; --mon-gcs:#E6ECF0; --mon-alarm:#FF3B4E;
+  /* Colores normalizados del Sistema Manchester */
+  --mts-r:#D7191C; --mts-o:#F07E1B; --mts-y:#F2C500; --mts-g:#239B46; --mts-b:#2A73D9;
+  --f-disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1318; --surface:#151E26; --surface-2:#1A242D; --ink:#E2E8ED; --muted:#93A0AB; --line:#29353F;
+    --accent:#FF4B5C; --accent-ink:#1A0508; --focus:#6FA0F5;
+    --ok:#3CC57E; --warn:#F0A73A; --bad:#FF5C6C;
+    --ph-tri:#FF5C6C; --ph-est:#5B93F0; --ph-diag:#2FC0A5; --ph-trat:#A684F0; --ph-dec:#E6AE3A; --ph-tras:#8E9DAD;
+    --hatch:#5E6C78; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1318; --surface:#151E26; --surface-2:#1A242D; --ink:#E2E8ED; --muted:#93A0AB; --line:#29353F;
+  --accent:#FF4B5C; --accent-ink:#1A0508; --focus:#6FA0F5;
+  --ok:#3CC57E; --warn:#F0A73A; --bad:#FF5C6C;
+  --ph-tri:#FF5C6C; --ph-est:#5B93F0; --ph-diag:#2FC0A5; --ph-trat:#A684F0; --ph-dec:#E6AE3A; --ph-tras:#8E9DAD;
+  --hatch:#5E6C78; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1480px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--f-disp);font-weight:600;letter-spacing:.01em;margin:0;text-wrap:balance}
+h1{font-size:2rem;line-height:1.05}
+h2{font-size:1.25rem;text-transform:uppercase;letter-spacing:.06em}
+h3{font-size:1.02rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:7px 12px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.5;cursor:default}
+select{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:6px 8px}
+
+/* Cabecera */
+header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.title-block{display:flex;flex-direction:column;gap:6px;min-width:0}
+.title-block p{margin:0;color:var(--muted);max-width:70ch}
+.cases{display:flex;gap:8px;flex-wrap:wrap}
+.case{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 12px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:1px;min-width:170px}
+.case b{font-family:var(--f-disp);font-size:1.05rem;font-weight:600}
+.case span{font-size:.78rem;color:var(--muted)}
+.case[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+
+/* Banda Manchester */
+.mts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.mts div{padding:6px 10px;font-size:.76rem;line-height:1.25;color:#fff;display:flex;flex-direction:column;opacity:.38}
+.mts div b{font-family:var(--f-disp);font-size:.95rem;letter-spacing:.04em;text-transform:uppercase}
+.mts .r{background:var(--mts-r);opacity:1}
+.mts .o{background:var(--mts-o)} .mts .y{background:var(--mts-y);color:#2a2200} .mts .g{background:var(--mts-g)} .mts .b{background:var(--mts-b)}
+.triage-line{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font-size:.86rem}
+.triage-line .k{color:var(--muted)}
+
+/* Barra de control */
+.control{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:12px 16px;align-items:center}
+.clock{font-family:var(--f-disp);font-size:2.1rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.clock small{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);display:block;letter-spacing:.1em;margin-bottom:3px}
+.ctrl-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.scrub{display:flex;flex-direction:column;gap:6px;min-width:0}
+.scrub input[type=range]{width:100%;accent-color:var(--accent)}
+.flow{display:flex;gap:0;align-items:center;flex-wrap:wrap;row-gap:6px}
+.flow span{font-size:.76rem;font-family:var(--f-mono);padding:3px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--surface-2)}
+.flow i{width:14px;height:1px;background:var(--line);display:inline-block}
+.flow span.now{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.flow span.past{color:var(--ink)}
+.flow span.off{opacity:.35}
+.phase-pill{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+.phase-pill b{font-family:var(--f-disp);font-size:1.15rem;font-weight:600}
+.toggle{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;color:var(--muted);cursor:pointer}
+.toggle input{accent-color:var(--accent)}
+
+/* Rejilla principal */
+.main{display:grid;grid-template-columns:350px minmax(0,1fr) 330px;gap:16px;align-items:start}
+@media (max-width:1260px){.main{grid-template-columns:350px minmax(0,1fr)}.side{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:16px}}
+@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr)}header.top{grid-template-columns:minmax(0,1fr)}.control{grid-template-columns:auto minmax(0,1fr)}.scrub{grid-column:1 / -1}.phase-pill{align-items:flex-start;text-align:left}}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* Monitor */
+.monitor{background:var(--mon-bg);color:var(--mon-ink);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px;border:1px solid #000;min-width:0}
+.mon-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;color:var(--mon-dim);gap:8px}
+.mon-alarm{color:#fff;background:var(--mon-alarm);padding:1px 6px;border-radius:3px;font-weight:600;letter-spacing:.06em}
+.mon-alarm:empty{display:none}
+@media (prefers-reduced-motion:no-preference){.mon-alarm{animation:blink 1s steps(2) infinite}}
+@keyframes blink{50%{opacity:.35}}
+canvas{display:block;width:100%}
+#ecg{height:64px;background:var(--mon-panel);border-radius:4px}
+#trend{height:170px;background:var(--mon-panel);border-radius:4px}
+.mon-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mv{background:var(--mon-panel);border-radius:4px;padding:6px 8px 4px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:6px;min-width:0}
+.mv .ml{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;grid-column:1}
+.mv .mu{font-family:var(--f-mono);font-size:.6rem;color:var(--mon-dim);justify-self:end}
+.mv b{grid-column:1 / -1;font-family:var(--f-disp);font-weight:600;font-size:2.3rem;line-height:1;font-variant-numeric:tabular-nums;justify-self:end}
+.mv small{grid-column:1 / -1;font-family:var(--f-mono);font-size:.62rem;color:var(--mon-dim);justify-self:end;min-height:1em}
+.mv.hr{color:var(--mon-hr)} .mv.spo2{color:var(--mon-spo2)} .mv.bp{color:var(--mon-bp);grid-column:1 / -1}
+.mv.bp b{font-size:2.6rem}
+.mv.rr{color:var(--mon-rr)} .mv.t{color:var(--mon-t)} .mv.gcs{color:var(--mon-gcs)} .mv.lac{color:var(--mon-gcs)}
+.mv.alarm{box-shadow:inset 0 0 0 1px var(--mon-alarm)}
+.mv.alarm .ml::after{content:" ▲";color:var(--mon-alarm)}
+.mon-scores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-family:var(--f-mono);font-size:.66rem;color:var(--mon-dim);letter-spacing:.06em}
+.mon-scores div{background:var(--mon-panel);border-radius:4px;padding:5px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.mon-scores b{font-family:var(--f-disp);font-size:1.3rem;color:var(--mon-gcs);font-weight:600}
+.mon-legend{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--f-mono);font-size:.62rem;color:var(--mon-dim)}
+.mon-legend i{display:inline-block;width:10px;height:2px;vertical-align:middle;margin-right:4px}
+
+/* Cronograma */
+.gantt-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.76rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.gantt-scroll{overflow-x:auto}
+#gantt{min-width:740px;width:100%;display:block}
+#gantt text{font-family:var(--f-body);font-size:12px;fill:var(--ink)}
+#gantt .ax{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+#gantt .grid{stroke:var(--line);stroke-width:1}
+#gantt .rowbg{fill:var(--surface-2)}
+#gantt .skip{fill:var(--muted);font-size:11px;font-style:italic}
+#gantt .lbl.skipped{fill:var(--muted);text-decoration:line-through}
+#gantt .pred{opacity:.22}
+#gantt.nopred .pred{display:none}
+#gantt .cursor{stroke:var(--accent);stroke-width:2}
+#gantt .cursor-t{fill:var(--accent);font-family:var(--f-mono);font-size:10px;font-weight:600}
+#gantt .hatch-line{stroke:var(--hatch);stroke-width:1.4}
+#gantt .dot{stroke:var(--surface);stroke-width:1}
+
+/* Recursos */
+.res-list{display:flex;flex-direction:column;gap:8px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.res:last-child{border-bottom:0;padding-bottom:0}
+.res .n{font-weight:500;font-size:.88rem}
+.res .slots{display:flex;gap:3px;justify-self:end}
+.res .slots i{width:14px;height:14px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line)}
+.res .what{grid-column:1 / -1;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .u{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);justify-self:end}
+.ubar{grid-column:1 / -1;height:3px;background:var(--surface-2);border-radius:2px;overflow:hidden}
+.ubar b{display:block;height:100%;background:var(--muted)}
+
+/* Registro */
+.log{max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
+.log li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.82rem}
+.log li time{font-family:var(--f-mono);font-size:.74rem;color:var(--muted);padding-top:1px}
+.log li span{border-left:3px solid var(--c,var(--line));padding-left:8px;min-width:0;overflow-wrap:anywhere}
+.log li.k-skip span{color:var(--muted)}
+.log li.k-wait span{color:var(--warn)}
+.log li.k-mile span{font-weight:600}
+.log li.fresh{background:var(--surface-2)}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:4px;background:var(--surface);position:relative}
+.kpi .l{font-size:.8rem;color:var(--muted);line-height:1.3;min-height:2.6em}
+.kpi .v{font-family:var(--f-disp);font-size:1.9rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.kpi .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:.74rem;color:var(--muted)}
+.chip{font-family:var(--f-mono);font-size:.68rem;padding:2px 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.chip.ok{color:var(--ok)} .chip.bad{color:var(--bad)} .chip.na{color:var(--muted)}
+.kpi.pending .v{color:var(--muted)}
+.kpi.st-bad{border-left:4px solid var(--bad)} .kpi.st-ok{border-left:4px solid var(--ok)} .kpi.st-na{border-left:4px solid var(--line)}
+
+/* Parámetros y Monte Carlo */
+.lower{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:980px){.lower{grid-template-columns:minmax(0,1fr)}}
+.params{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label.t, .field .t{font-weight:500;font-size:.86rem}
+.field .hint{font-size:.76rem;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.seg label{flex:1;text-align:center;padding:6px 4px;cursor:pointer;font-size:.84rem;border-right:1px solid var(--line);position:relative}
+.seg label:last-child{border-right:0}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg);font-weight:600}
+.seg label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:-2px}
+input[type=range]{accent-color:var(--accent)}
+.rangeval{display:flex;justify-content:space-between;align-items:baseline}
+.rangeval b{font-family:var(--f-mono)}
+.mc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mc-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stale{font-size:.78rem;color:var(--warn)}
+.stale:empty{display:none}
+.mc-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:12px}
+@media (max-width:1100px){.mc-grid{grid-template-columns:minmax(0,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{display:flex;flex-direction:column;gap:2px;border-top:2px solid var(--ink);padding-top:6px}
+.stat span{font-size:.76rem;color:var(--muted)}
+.stat b{font-family:var(--f-disp);font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.05}
+.stat small{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+#hist{width:100%;display:block}
+#hist text{font-family:var(--f-mono);font-size:10px;fill:var(--muted)}
+#hist .bar{fill:var(--ph-est)}
+#hist .ref{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 2}
+#hist .pl{stroke:var(--ink);stroke-width:1}
+#hist .plt{fill:var(--ink);font-weight:600}
+#hist .axis{stroke:var(--line)}
+.bars{display:flex;flex-direction:column;gap:7px}
+.brow{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:.8rem}
+.brow .bl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .bt{height:12px;background:var(--surface-2);border-radius:2px;overflow:hidden}
+.brow .bt b{display:block;height:100%;background:var(--warn)}
+.brow .bt b.res{background:var(--ph-trat)}
+.brow .bv{font-family:var(--f-mono);font-size:.74rem;text-align:right}
+.stack{display:flex;height:22px;border-radius:3px;overflow:hidden;margin-top:6px}
+.stack div{height:100%;min-width:2px}
+.stack-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.76rem;color:var(--muted);margin-top:6px}
+.stack-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+table.kt{width:100%;border-collapse:collapse;font-size:.8rem}
+table.kt th,table.kt td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+table.kt th{font-weight:500;color:var(--muted);font-size:.74rem}
+table.kt td.n{white-space:nowrap;font-family:var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+table.kt th.n{text-align:right}
+.progress{height:3px;background:var(--surface-2);border-radius:2px;overflow:hidden;margin-top:8px}
+.progress b{display:block;height:100%;background:var(--accent);width:0}
+.subhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+
+/* Supuestos */
+details.notes summary{cursor:pointer;font-family:var(--f-disp);font-size:1.15rem;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:12px;font-size:.86rem}
+.notes-grid p,.notes-grid ul{margin:0 0 8px}
+.notes-grid ul{padding-left:18px}
+.notes-table-wrap{overflow-x:auto}
+footer{font-size:.76rem;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <span class="eyebrow">Gemelo digital · Urgencias hospitalarias · Box de críticos</span>
+      <h1>Gemelo Digital Box Rojo</h1>
+      <p>Simulación de eventos discretos del recorrido de un paciente triado como <b>ROJO</b> en el Sistema Manchester: triaje, estabilización en box crítico, pruebas, decisión de ingreso y traslado a UCI. Fisiología, personal y equipos evolucionan juntos minuto a minuto.</p>
+    </div>
+    <div class="cases" id="cases" role="group" aria-label="Caso clínico"></div>
+  </header>
+
+  <section class="card" style="display:flex;flex-direction:column;gap:10px">
+    <div class="mts" aria-label="Niveles del Sistema de Triaje Manchester">
+      <div class="r"><b>1 · Rojo</b>Inmediato · 0 min</div>
+      <div class="o"><b>2 · Naranja</b>Muy urgente · 10 min</div>
+      <div class="y"><b>3 · Amarillo</b>Urgente · 60 min</div>
+      <div class="g"><b>4 · Verde</b>Normal · 120 min</div>
+      <div class="b"><b>5 · Azul</b>No urgente · 240 min</div>
+    </div>
+    <div class="triage-line" id="triageLine"></div>
+  </section>
+
+  <section class="card control" aria-label="Control de la simulación">
+    <div class="clock"><small>TIEMPO DESDE LLEGADA</small><span id="clock">T+00:00</span></div>
+    <div class="ctrl-btns">
+      <button class="btn primary" id="play" type="button">▶ Reproducir</button>
+      <button class="btn" id="restart" type="button" title="Volver al minuto 0">⟲ Inicio</button>
+      <select id="speed" aria-label="Velocidad">
+        <option value="30">×30</option>
+        <option value="60">×60 (1 min/s)</option>
+        <option value="180" selected>×180</option>
+        <option value="600">×600</option>
+      </select>
+      <button class="btn" id="newpt" type="button" title="Muestrear otro paciente con el mismo caso">Nuevo paciente</button>
+    </div>
+    <div class="scrub">
+      <input type="range" id="scrub" min="0" max="100" step="0.5" value="0" aria-label="Posición en el tiempo">
+      <div class="flow" id="flow"></div>
+    </div>
+    <div class="phase-pill">
+      <span class="eyebrow" id="ptid">Paciente</span>
+      <b id="phase">—</b>
+      <label class="toggle"><input type="checkbox" id="pred" checked> Mostrar predicción</label>
+    </div>
+  </section>
+
+  <div class="main">
+    <section class="monitor" aria-label="Monitor del paciente">
+      <div class="mon-head"><span>BOX 1 · CRÍTICOS</span><span class="mon-alarm" id="monAlarm"></span><span id="monLoc">ADMISIÓN</span></div>
+      <canvas id="ecg" aria-hidden="true"></canvas>
+      <div class="mon-grid">
+        <div class="mv hr" id="mHR"><span class="ml">FC</span><span class="mu">lpm</span><b id="vHR">—</b><small id="vRhythm"></small></div>
+        <div class="mv spo2" id="mSPO2"><span class="ml">SpO₂</span><span class="mu">%</span><b id="vSPO2">—</b><small id="vO2"></small></div>
+        <div class="mv bp" id="mBP"><span class="ml">PANI</span><span class="mu">mmHg</span><b id="vBP">—</b><small id="vMAP"></small></div>
+        <div class="mv rr" id="mRR"><span class="ml">FR</span><span class="mu">rpm</span><b id="vRR">—</b><small id="vVent"></small></div>
+        <div class="mv t"><span class="ml">TEMP</span><span class="mu">°C</span><b id="vT">—</b><small></small></div>
+        <div class="mv gcs"><span class="ml">GCS</span><span class="mu">3–15</span><b id="vGCS">—</b><small id="vGCSn"></small></div>
+        <div class="mv lac" id="mLAC"><span class="ml">LACTATO</span><span class="mu">mmol/L</span><b id="vLAC">—</b><small id="vLACt">sin medir</small></div>
+      </div>
+      <div class="mon-scores">
+        <div>NEWS2 <b id="vNEWS">—</b></div>
+        <div>Í. SHOCK <b id="vSI">—</b></div>
+        <div>qSOFA <b id="vQS">—</b></div>
+      </div>
+      <canvas id="trend" aria-label="Tendencia de constantes"></canvas>
+      <div class="mon-legend"><span><i style="background:var(--mon-hr)"></i>FC</span><span><i style="background:var(--mon-bp)"></i>TAS/TAD</span><span><i style="background:var(--mon-spo2)"></i>SpO₂ (eje 70–100)</span><span><i style="background:var(--mon-dim)"></i>PAM 65</span></div>
+    </section>
+
+    <section class="card" aria-label="Cronograma asistencial">
+      <div class="gantt-head">
+        <h2>Cronograma asistencial</h2>
+        <div class="legend">
+          <span><i style="background:var(--ph-tri)"></i>Triaje</span>
+          <span><i style="background:var(--ph-est)"></i>Estabilización</span>
+          <span><i style="background:var(--ph-diag)"></i>Diagnóstico</span>
+          <span><i style="background:var(--ph-trat)"></i>Tratamiento</span>
+          <span><i style="background:var(--ph-dec)"></i>Decisión</span>
+          <span><i style="background:var(--ph-tras)"></i>Traslado</span>
+          <span><svg width="12" height="10" aria-hidden="true"><rect width="12" height="10" fill="none" stroke="var(--hatch)"/><path d="M0 10L10 0M4 10L12 2" stroke="var(--hatch)"/></svg> Espera</span>
+        </div>
+      </div>
+      <div class="gantt-scroll"><svg id="gantt" role="img" aria-label="Diagrama de Gantt de actividades"></svg></div>
+    </section>
+
+    <div class="side">
+      <section class="card" aria-label="Recursos">
+        <div class="subhead"><h2>Recursos</h2><span class="eyebrow">Ocupación hasta ahora</span></div>
+        <div class="res-list" id="resList"></div>
+      </section>
+      <section class="card" aria-label="Registro clínico">
+        <div class="subhead"><h2>Registro</h2><span class="eyebrow" id="logCount"></span></div>
+        <ul class="log" id="log"></ul>
+      </section>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="subhead"><h2>Indicadores de calidad del caso</h2><span class="eyebrow">Real hasta el cursor · previsto después</span></div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <div class="lower">
+    <section class="card params" aria-label="Parámetros del escenario">
+      <div>
+        <h2>¿Y si…?</h2>
+        <p class="hint" style="margin:4px 0 0;color:var(--muted);font-size:.8rem">Cada cambio vuelve a simular el mismo paciente y el cronograma se recalcula al instante.</p>
+      </div>
+      <div class="field">
+        <span class="t">Enfermeras asignadas al box</span>
+        <div class="seg" role="radiogroup" aria-label="Enfermeras asignadas al box">
+          <label>1<input type="radio" name="nurses" id="n1" value="1"></label>
+          <label>2<input type="radio" name="nurses" id="n2" value="2" checked></label>
+          <label>3<input type="radio" name="nurses" id="n3" value="3"></label>
+        </div>
+      </div>
+      <div class="field">
+        <div class="rangeval"><label class="t" for="occ">Ocupación de la UCI</label><b id="occv">85 %</b></div>
+        <input type="range" id="occ" min="60" max="100" step="1" value="85">
+        <span class="hint" id="occhint"></span>
+      </div>
+      <div class="field">
+        <label class="t" for="intens">Respuesta del intensivista</label>
+        <select id="intens">
+          <option value="precoz">Activación precoz (aviso desde la valoración inicial)</option>
+          <option value="guardia" selected>De guardia en la unidad (5–25 min)</option>
+          <option value="ocupado">Ocupado con otro paciente (20–75 min)</option>
+        </select>
+      </div>
+      <div class="field">
+        <span class="t">Presión asistencial en urgencias</span>
+        <div class="seg" role="radiogroup" aria-label="Presión asistencial">
+          <label>Baja<input type="radio" name="press" id="p0" value="0"></label>
+          <label>Media<input type="radio" name="press" id="p1" value="1" checked></label>
+          <label>Alta<input type="radio" name="press" id="p2" value="2"></label>
+        </div>
+        <span class="hint">Alarga tareas del personal, esperas de imagen y la probabilidad de encontrar el box ocupado.</span>
+      </div>
+      <div class="field">
+        <label class="t" for="lab">Laboratorio</label>
+        <select id="lab">
+          <option value="central" selected>Laboratorio central (40–80 min)</option>
+          <option value="poc">Prioridad crítica + pruebas a pie de cama (15–32 min)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="toggle" style="color:var(--ink);font-size:.86rem"><input type="checkbox" id="code" checked> <span id="codeLabel">Código activado</span></label>
+        <span class="hint" id="codeHint"></span>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Simulación Monte Carlo">
+      <div class="mc-top">
+        <div><h2>Simulación Monte Carlo</h2><span class="eyebrow">Variabilidad entre pacientes con los parámetros actuales</span></div>
+        <div class="mc-actions">
+          <select id="mcN" aria-label="Número de pacientes simulados"><option value="200">200 pacientes</option><option value="500" selected>500 pacientes</option><option value="1000">1000 pacientes</option></select>
+          <button class="btn primary" id="mcRun" type="button">Ejecutar</button>
+          <button class="btn" id="mcRef" type="button" disabled>Fijar como referencia</button>
+        </div>
+      </div>
+      <div class="stale" id="mcStale"></div>
+      <div class="progress"><b id="mcProg"></b></div>
+      <div class="stats" id="mcStats"></div>
+      <div class="mc-grid">
+        <div>
+          <div class="subhead" style="margin-top:6px"><h3>Llegada → ingreso en UCI</h3><span class="eyebrow" id="refNote"></span></div>
+          <svg id="hist" viewBox="0 0 600 230" role="img" aria-label="Histograma del tiempo hasta ingreso en UCI"></svg>
+          <h3 style="margin-top:14px">Dónde se va el tiempo (media)</h3>
+          <div class="stack" id="stack"></div>
+          <div class="stack-leg" id="stackLeg"></div>
+        </div>
+        <div>
+          <h3 style="margin:6px 0 8px">Cuellos de botella · min/paciente</h3>
+          <div class="bars" id="bott"></div>
+          <h3 style="margin:16px 0 6px">Cumplimiento de objetivos</h3>
+          <table class="kt" id="ktab"></table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <details class="notes">
+      <summary>Supuestos del modelo y fuentes</summary>
+      <div class="notes-grid">
+        <div>
+          <p><b>Motor.</b> Simulación de eventos discretos con paso de 15 s. Cada actividad tiene dependencias, recursos que ocupa y una duración triangular (mín, moda, máx). Las esperas externas (intensivista, imagen, cama, banco de sangre) se muestrean al quedar lista la actividad. Si un recurso está ocupado, la actividad espera en cola por prioridad.</p>
+          <p><b>Fisiología.</b> Modelo compartimental simple: cada constante deriva según la gravedad del caso y las intervenciones aplican rampas (p. ej. fluidos), objetivos (vasopresor, ventilación mecánica) o frenan la deriva (antibiótico, control de hemorragia). Algunas actividades solo se realizan si el estado lo indica en ese momento (noradrenalina si PAM &lt; 65, IOT si GCS ≤ 8, transfusión si TAS &lt; 90).</p>
+          <p><b>Limitaciones.</b> Modelo docente y de planificación, no un dispositivo clínico. Los parámetros son orientativos y deben calibrarse con los tiempos reales del sistema de información del hospital. No modela la carga de otros pacientes del box durante la espera de cama, salvo a través de la presión asistencial.</p>
+        </div>
+        <div>
+          <p><b>Objetivos usados</b> (configurables en el código):</p>
+          <ul>
+            <li>Triaje completado ≤ 10 min desde la llegada; nivel rojo: atención médica inmediata (≤ 5 min incluyendo ubicación en box).</li>
+            <li>Shock séptico: antibiótico ≤ 60 min (Surviving Sepsis Campaign 2021).</li>
+            <li>Politraumatismo: TC corporal ≤ 60 min desde la llegada.</li>
+            <li>PCR recuperada: ECG de 12 derivaciones ≤ 10 min (ERC/ESICM 2021).</li>
+            <li>Valoración por intensivista ≤ 30 min desde el aviso; decisión de ingreso ≤ 120 min desde el triaje; salida del box ≤ 60 min tras la decisión.</li>
+          </ul>
+          <p><b>Escalas.</b> NEWS2 (Royal College of Physicians, 2017), índice de shock (FC/TAS), qSOFA (Sepsis-3).</p>
+        </div>
+        <div class="notes-table-wrap">
+          <p><b>Esperas externas por defecto</b></p>
+          <table class="kt">
+            <tr><th>Concepto</th><th>Distribución (min)</th></tr>
+            <tr><td>Cama de UCI</td><td class="mono">triangular alrededor de 8 + 4,5 × (ocupación − 70 %)</td></tr>
+            <tr><td>Intensivista de guardia</td><td class="mono">5 · 12 · 25</td></tr>
+            <tr><td>Intensivista ocupado</td><td class="mono">20 · 40 · 75</td></tr>
+            <tr><td>Radiología portátil</td><td class="mono">5 · 15 · 35 × presión</td></tr>
+            <tr><td>TC disponible</td><td class="mono">5 · 15 · 40 × presión</td></tr>
+            <tr><td>Laboratorio central</td><td class="mono">40 · 55 · 80</td></tr>
+            <tr><td>Box ocupado al llegar</td><td class="mono">3 · 7 · 15 (prob. 3 / 10 / 30 %)</td></tr>
+          </table>
+        </div>
+      </div>
+    </details>
+  </section>
+  <footer>Modelo con fines docentes y de mejora de procesos. No sustituye el juicio clínico ni los protocolos del centro.</footer>
+</div>
+
+<script>
+"use strict";
+/* ========================= Utilidades ========================= */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, "0");
+const hhmm = m => { if (m == null || !isFinite(m)) return "—"; const r = Math.max(0, Math.floor(m)); return pad(Math.floor(r / 60)) + ":" + pad(r % 60); };
+const fmin = m => { if (m == null || !isFinite(m)) return "—"; const r = Math.round(m); return r < 60 ? r + " min" : Math.floor(r / 60) + " h " + pad(r % 60); };
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1).replace(".", ",");
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ========================= Recursos ========================= */
+const RES = {
+  ENF_T: { n: "Enfermería de triaje", s: "ENF-T", cap: 1 },
+  MU:    { n: "Médico/a de urgencias", s: "MU", cap: 1 },
+  ENF:   { n: "Enfermería del box", s: "ENF", cap: 2 },
+  TCAE:  { n: "TCAE", s: "TCAE", cap: 1 },
+  CEL:   { n: "Celador/a", s: "CEL", cap: 1 },
+  INT:   { n: "Intensivista", s: "INT", cap: 1 },
+  RX:    { n: "Radiología portátil", s: "RX", cap: 1 },
+  TC:    { n: "Sala de TC", s: "TC", cap: 1 },
+};
+const PRESS = [
+  { n: "Baja",  dur: 0.92, ext: 0.75, box: 0.03 },
+  { n: "Media", dur: 1.00, ext: 1.00, box: 0.10 },
+  { n: "Alta",  dur: 1.18, ext: 1.60, box: 0.30 },
+];
+const INT_RESP = { precoz: [0, 3, 8], guardia: [5, 12, 25], ocupado: [20, 40, 75] };
+const LAB = { central: [40, 55, 80], poc: [15, 22, 32] };
+const bedMode = occ => 8 + Math.max(0, occ - 70) * 4.5;
+const PH = { tri: "Triaje", est: "Estabilización", diag: "Diagnóstico", trat: "Tratamiento", dec: "Decisión", tras: "Traslado" };
+const PHVAR = { tri: "--ph-tri", est: "--ph-est", diag: "--ph-diag", trat: "--ph-trat", dec: "--ph-dec", tras: "--ph-tras" };
+
+const T = (id, n, ph, deps, res, dur, o = {}) => ({ id, n, ph, deps, res, dur, ...o });
+const mul = (a, k) => a.map(x => x * k);
+
+/* Tramos comunes */
+function head(S, scn){
+  const P = PRESS[S.press];
+  return [
+    T("tri", "Triaje Manchester", "tri", [], ["ENF_T"], [2, 3, 5], {
+      prio: 10, ext: mul([0, 1, 4], P.ext), extLabel: "Espera en admisión",
+      onEnd: () => `Triaje Manchester: diagrama «${scn.mts.chart}», discriminador «${scn.mts.disc}» → ROJO, atención inmediata`, logKind: "tri" }),
+    T("box", "Ubicación en box crítico", "tri", ["tri"], ["CEL", "ENF"], [1, 2, 3], {
+      prio: 10, ext: c => c.rnd() < P.box ? c.tri(3, 7, 15) : 0, extLabel: "Box crítico ocupado: liberando y recolocando", wlab: "Box ocupado al llegar" }),
+  ];
+}
+function tail(S, decDeps, scn, o = {}){
+  const t = [
+    T("dec", "Decisión de ingreso en UCI", "dec", decDeps, [], [0, 0, 0], { mile: true, onEnd: c => scn.decText(c), logKind: "mile" }),
+    T("cama", "Asignación de cama en UCI", "dec", ["dec"], [], c => { const b = bedMode(S.icuOcc); return c.tri(b * 0.3, b, b * 2.2); },
+      { kind: "bg", wait: true, wlab: "Cama de UCI", startText: "Solicitud de cama a UCI: en espera de asignación", onEnd: () => "Cama de UCI asignada" }),
+    T("prep", "Preparación del traslado", "tras", ["cama"], ["ENF", "TCAE"], [8, 12, 18], { ln: "Preparación del traslado: checklist, monitor de transporte, bombas y O₂" }),
+    T("isbar", "Transferencia ISBAR a UCI", "tras", ["cama"], ["MU"], [3, 4, 6], { ln: "Transferencia telefónica estructurada ISBAR al intensivista receptor" }),
+    T("tras", o.coro ? "Traslado (hemodinámica / UCI)" : "Traslado intrahospitalario a UCI", "tras", ["prep", "isbar"], ["CEL", "ENF", "MU"], [6, 9, 14], { prio: 10 }),
+  ];
+  if (o.coro) t.push(T("coro", "Coronariografía urgente", "tras", ["tras"], [], [45, 60, 90], { kind: "bg", cond: c => c.flags.stemi, why: "sin SCACEST", ln: "Coronariografía urgente en sala de hemodinámica" }));
+  t.push(T("uci", "Llegada a UCI y entrega", "tras", o.coro ? ["tras", "coro"] : ["tras"], [], [0, 0, 0], { mile: true, onEnd: () => "Paciente ingresado en UCI. Fin del episodio en urgencias", logKind: "mile" }));
+  return t;
+}
+
+/* ========================= Casos ========================= */
+const SC = {
+  sepsis: {
+    name: "Shock séptico", sub: "Mujer, 68 años · neumonía comunitaria",
+    arrival: "Llegada en ambulancia de soporte vital básico: fiebre, disnea y confusión de 24 h",
+    mts: { chart: "Adulto con mal estado general", disc: "Shock" },
+    codeLabel: "Código Sepsis activo", codeHint: "Antibiótico preparado sin esperar prescripción diferida.",
+    rhythm: "Taquicardia sinusal",
+    phys: { x: { hr: 128, sbp: 80, dbp: 44, rr: 30, spo2: 88, temp: 39.4, gcs: 13, lac: 5.6 },
+            drift: { hr: 0.05, sbp: -0.09, dbp: -0.05, rr: 0.02, spo2: -0.02, temp: 0.002, gcs: -0.004, lac: 0.015 } },
+    decText: c => c.flags.vaso ? "Decisión: shock séptico con necesidad de vasopresor → ingreso en UCI" : "Decisión: sepsis con hiperlactacidemia y disfunción orgánica → ingreso en UCI",
+    keyKpi: r => ({ l: "Triaje → antibiótico", v: r.st("atb") - r.en("tri"), at: r.st("atb"), tgt: 60 }),
+    tasks: (S, scn) => {
+      const P = PRESS[S.press], early = S.intens === "precoz";
+      return [
+        ...head(S, scn),
+        T("mon", "Monitorización, O₂ y ABCDE", "est", ["box"], ["MU", "ENF"], [4, 6, 10], { prio: 10, fxAt: "start",
+          fx: [{ flag: "o2" }, { v: "spo2", to: 93, tau: 6 }, { v: "rr", d: -3, tau: 10 }], ln: "Monitorización, O₂ con mascarilla reservorio y valoración ABCDE" }),
+        T("via", "Vías, analítica y hemocultivos", "est", ["box"], ["ENF"], [5, 8, 14], { prio: 9, ln: "Dos vías periféricas, analítica completa y hemocultivos ×2" }),
+        T("gas", "Gasometría y lactato (POC)", "diag", ["via"], ["ENF"], [2, 3, 5], { prio: 8, measure: true,
+          onEnd: c => `Gasometría venosa: pH ${(7.40 - (c.v("lac") - 1) * 0.022).toFixed(2).replace(".", ",")}, lactato ${f1(c.v("lac"))} mmol/L`, logKind: "res" }),
+        T("atb", "Antibioterapia empírica", "trat", ["via"], ["ENF"], [3, 5, 8], { prio: 9,
+          ext: S.code ? [0, 1, 3] : mul([8, 18, 35], P.ext), extLabel: "Prescripción y preparación del antibiótico", wlab: "Antibiótico (prescripción)",
+          fx: [{ mul: { sbp: 0.4, dbp: 0.4, hr: 0.4, lac: 0.5, gcs: 0.4, spo2: 0.5, temp: 0.3 } }, { v: "temp", d: -0.7, tau: 60 }],
+          ln: "Antibioterapia empírica de amplio espectro administrada" }),
+        T("flu", "Inicio cristaloides 30 ml/kg", "trat", ["via"], ["ENF"], [2, 3, 5], { prio: 9 }),
+        T("flu_inf", "Infusión de cristaloides", "trat", ["flu"], [], [25, 35, 50], { kind: "bg", fxAt: "start",
+          fx: [{ v: "sbp", d: 17, tau: 20 }, { v: "dbp", d: 7, tau: 20 }, { v: "hr", d: -12, tau: 25 }], startText: "Infusión de 30 ml/kg de cristaloides en curso" }),
+        T("pocus", "Ecografía clínica (POCUS)", "diag", ["mon"], ["MU"], [5, 8, 12], { prio: 6,
+          onEnd: () => "POCUS: VCI colapsable, VI hiperdinámico, patrón B y consolidación en base derecha", logKind: "res" }),
+        T("rx", "Rx de tórax portátil", "diag", ["mon"], ["RX"], [4, 5, 8], { ext: mul([5, 15, 35], P.ext), extLabel: "Técnico de radiología", wlab: "Imagen (RX/TC)",
+          onEnd: () => "Rx de tórax: condensación lobar inferior derecha", logKind: "res" }),
+        T("lab", "Resultados de laboratorio", "diag", ["via"], [], LAB[S.lab], { kind: "bg", measure: true, wdur: true, wlab: "Laboratorio (en paralelo)",
+          onEnd: c => `Analítica: leucocitos 21.400/µL, PCR 312 mg/L, PCT 18 ng/mL, creatinina 2,1 mg/dL, lactato ${f1(c.v("lac"))} mmol/L`, logKind: "res" }),
+        T("reev", "Reevaluación hemodinámica", "trat", ["flu_inf", "pocus"], ["MU"], [3, 5, 8], { prio: 8,
+          onEnd: c => `Reevaluación tras fluidos: PAM ${Math.round(c.map())} mmHg → ${c.map() < 65 ? "hipotensión refractaria a volumen" : "respuesta parcial a volumen"}`, logKind: "res" }),
+        T("oaf", "Oxigenoterapia de alto flujo", "trat", ["reev"], ["ENF"], [5, 8, 12], {
+          cond: c => c.v("spo2") < 92 || c.v("rr") > 26, why: "SpO₂ y FR aceptables", fx: [{ v: "spo2", to: 95, tau: 8 }, { v: "rr", d: -6, tau: 15 }, { flag: "oaf" }] }),
+        T("nad", "Noradrenalina (PAM ≥ 65)", "trat", ["reev"], ["ENF", "MU"], [5, 8, 12], { prio: 9,
+          cond: c => c.map() < 65, why: "PAM ≥ 65 tras fluidos",
+          fx: [{ v: "sbp", to: 106, tau: 12 }, { v: "dbp", to: 58, tau: 12 }, { v: "hr", d: -8, tau: 20 }, { flag: "vaso" }], ln: "Noradrenalina en perfusión, objetivo PAM ≥ 65 mmHg" }),
+        T("avisoI", "Aviso al intensivista", "dec", [early ? "mon" : "reev"], ["MU"], [1, 2, 3], { prio: 7 }),
+        T("valI", "Valoración por intensivista", "dec", ["avisoI"], ["INT", "MU"], [10, 15, 25], { ext: INT_RESP[S.intens], extLabel: "Llegada del intensivista", wlab: "Llegada del intensivista" }),
+        ...tail(S, ["valI", "lab", "gas", "reev", "nad"], scn),
+      ];
+    },
+  },
+  trauma: {
+    name: "Politraumatismo grave", sub: "Varón, 34 años · accidente de moto",
+    arrival: "Llegada en soporte vital avanzado (SVA): colisión de moto a alta velocidad, TCE y trauma torácico",
+    mts: { chart: "Traumatismo mayor", disc: "Hemorragia exanguinante · Respiración inadecuada" },
+    codeLabel: "Código Trauma con prealerta", codeHint: "Equipo de trauma esperando en el box antes de la llegada.",
+    rhythm: "Taquicardia sinusal",
+    init: c => { c.flags.hptx = c.rnd() < 0.65; },
+    phys: { x: { hr: 132, sbp: 84, dbp: 50, rr: 32, spo2: 87, temp: 35.6, gcs: 7, lac: 4.8 },
+            drift: { hr: 0.08, sbp: -0.16, dbp: -0.09, rr: 0.02, spo2: -0.03, temp: -0.006, gcs: -0.005, lac: 0.02 } },
+    decText: () => "Decisión: politraumatismo grave con TCE grave, manejo no quirúrgico → ingreso en UCI",
+    keyKpi: r => ({ l: "Llegada → TC corporal", v: r.st("tc"), at: r.st("tc"), tgt: 60 }),
+    tasks: (S, scn) => {
+      const P = PRESS[S.press], early = S.intens === "precoz";
+      return [
+        ...head(S, scn),
+        T("equipo", S.code ? "Equipo de trauma (prealerta)" : "Activación equipo de trauma", "est", ["tri"], [], S.code ? [0, 0, 0] : [5, 10, 18],
+          { kind: "bg", wdur: !S.code, wlab: "Equipo de trauma", startText: S.code ? "Equipo de trauma ya presente en el box por prealerta" : "Activación del equipo de trauma: anestesista, cirujano y enfermería" }),
+        T("xabc", "Valoración primaria xABCDE", "est", ["box"], ["MU", "ENF"], [3, 5, 8], { prio: 10, fxAt: "start",
+          fx: [{ flag: "o2" }, { v: "spo2", to: 90, tau: 4 }], ln: "Valoración primaria xABCDE, monitorización y O₂ a alto flujo" }),
+        T("pelv", "Hemostasia y cinturón pélvico", "trat", ["box"], ["TCAE"], [2, 3, 5], { prio: 10, fx: [{ mul: { sbp: 0.65, dbp: 0.65, hr: 0.7 } }],
+          ln: "Compresión de sangrado externo y colocación de cinturón pélvico" }),
+        T("via", "Accesos de gran calibre y pruebas cruzadas", "est", ["box"], ["ENF"], [4, 6, 10], { prio: 9 }),
+        T("gas", "Gasometría y lactato (POC)", "diag", ["via"], ["ENF"], [2, 3, 5], { prio: 7, measure: true,
+          onEnd: c => `Gasometría: lactato ${f1(c.v("lac"))} mmol/L, Hb ${f1(8.6 - (c.t / 60))} g/dL, EB −8`, logKind: "res" }),
+        T("efast", "eFAST", "diag", ["xabc"], ["MU"], [3, 4, 7], { prio: 9, fx: [{ flag: "hptxKnown" }],
+          onEnd: c => `eFAST: ${c.flags.hptx ? "hemoneumotórax derecho" : "sin neumotórax"}, líquido libre perihepático escaso`, logKind: "res" }),
+        T("iot", "Intubación de secuencia rápida", "trat", ["xabc", "equipo"], ["MU", "ENF"], [8, 12, 20], { prio: 10,
+          cond: c => c.v("gcs") <= 8 || c.v("spo2") < 90, why: "GCS > 8 y oxigenación adecuada",
+          fx: c => [{ flag: "intubated" }, { v: "spo2", to: c.flags.hptx && !c.flags.drained ? 90 : 97, tau: 5 }, { v: "rr", to: 16, tau: 3 }, { v: "sbp", d: -6, tau: 5 }],
+          ln: "Intubación de secuencia rápida y conexión a ventilación mecánica" }),
+        T("txa", "Ácido tranexámico 1 g", "trat", ["via"], ["ENF"], [2, 3, 4], { prio: 8, fx: [{ mul: { sbp: 0.8, dbp: 0.8 } }] }),
+        T("ptm", "Transfusión masiva (PTM)", "trat", ["via"], ["ENF"], [5, 8, 12], { prio: 10,
+          cond: c => c.v("sbp") < 90 || c.v("hr") / c.v("sbp") > 1, why: "TAS ≥ 90 e índice de shock < 1",
+          ext: [2, 6, 12], extLabel: "Hemoderivados del banco de sangre", wlab: "Banco de sangre",
+          fx: [{ v: "sbp", d: 24, tau: 15 }, { v: "dbp", d: 12, tau: 15 }, { v: "hr", d: -18, tau: 20 }, { mul: { sbp: 0.5, dbp: 0.5, hr: 0.5, lac: 0.6 } }],
+          ln: "Protocolo de transfusión masiva: concentrados de hematíes, plasma y plaquetas 1:1:1" }),
+        T("dren", "Drenaje torácico derecho", "trat", ["efast"], ["MU", "ENF"], [10, 15, 25], { prio: 9,
+          cond: c => c.flags.hptx, why: "eFAST sin neumotórax", fx: [{ flag: "drained" }, { v: "spo2", to: 97, tau: 8 }, { v: "rr", d: -4, tau: 10 }],
+          onEnd: () => "Drenaje torácico: salida de 600 ml hemáticos y aire, reexpansión", logKind: "res" }),
+        T("rx", "Rx de tórax y pelvis", "diag", ["xabc"], ["RX"], [4, 6, 8], { ext: mul([3, 8, 20], P.ext), extLabel: "Técnico de radiología", wlab: "Imagen (RX/TC)" }),
+        T("lab", "Resultados de laboratorio", "diag", ["via"], [], LAB[S.lab], { kind: "bg", measure: true, wdur: true, wlab: "Laboratorio (en paralelo)",
+          onEnd: c => `Analítica: Hb 8,1 g/dL, fibrinógeno 1,4 g/L, INR 1,6, lactato ${f1(c.v("lac"))} mmol/L`, logKind: "res" }),
+        T("tc", "TC corporal (body-TC)", "diag", ["iot", "ptm", "dren", "rx"], ["TC", "MU", "ENF", "CEL"], [15, 20, 30], { prio: 9,
+          ext: mul([5, 15, 40], P.ext), extLabel: "Disponibilidad de TC", wlab: "Imagen (RX/TC)",
+          onEnd: () => "TC: contusión pulmonar, laceración hepática grado III sin sangrado activo, HSA traumática y contusión frontal", logKind: "res" }),
+        T("avisoI", "Aviso al intensivista", "dec", [early ? "xabc" : "efast"], ["MU"], [1, 2, 3], { prio: 7 }),
+        T("valI", "Valoración por intensivista", "dec", ["avisoI"], ["INT", "MU"], [10, 15, 25], { ext: INT_RESP[S.intens], extLabel: "Llegada del intensivista", wlab: "Llegada del intensivista" }),
+        T("valCir", "Valoración cirugía y neurocirugía", "dec", ["tc"], [], [10, 15, 20], { kind: "bg", ext: mul([5, 15, 30], P.ext), extLabel: "Llegada de cirugía y neurocirugía", wlab: "Interconsultas quirúrgicas",
+          onEnd: () => "Cirugía y neurocirugía: manejo no quirúrgico, control de PIC en UCI", logKind: "res" }),
+        ...tail(S, ["valI", "tc", "valCir", "lab"], scn),
+      ];
+    },
+  },
+  pcr: {
+    name: "PCR recuperada", sub: "Varón, 57 años · recuperación de circulación espontánea",
+    arrival: "Llegada en SVA tras PCR extrahospitalaria presenciada, FV, recuperación de circulación espontánea tras 3 descargas",
+    mts: { chart: "Colapso en adulto", disc: "Respiración inadecuada · Shock" },
+    codeLabel: "Prealerta del SVA (box preparado)", codeHint: "Material de vía aérea y fármacos listos antes de la llegada.",
+    rhythm: "Ritmo sinusal",
+    init: c => { c.flags.stemi = c.rnd() < 0.35; },
+    phys: { x: { hr: 112, sbp: 92, dbp: 54, rr: 6, spo2: 82, temp: 35.8, gcs: 4, lac: 8.2 },
+            drift: { hr: 0.02, sbp: -0.06, dbp: -0.03, rr: 0, spo2: -0.05, temp: 0.004, gcs: 0, lac: -0.01 } },
+    decText: c => c.flags.stemi ? "Decisión: síndrome post-PCR con SCACEST → coronariografía urgente y después UCI" : "Decisión: síndrome post-PCR en coma → ingreso en UCI",
+    keyKpi: r => ({ l: "Llegada → ECG de 12 derivaciones", v: r.en("ecg"), at: r.en("ecg"), tgt: 10 }),
+    tasks: (S, scn) => {
+      const P = PRESS[S.press], early = S.intens === "precoz";
+      return [
+        ...head(S, scn),
+        T("mon", "Monitor-desfibrilador y ABCDE", "est", ["box"], ["MU", "ENF"], [3, 5, 8], { prio: 10, fxAt: "start",
+          fx: [{ flag: "o2" }, { v: "spo2", to: 91, tau: 3 }, { v: "rr", to: 12, tau: 2 }], ln: "Monitor-desfibrilador, ventilación con bolsa-mascarilla y valoración ABCDE" }),
+        T("iot", "Intubación orotraqueal y VM", "trat", ["mon"], ["MU", "ENF"], [8, 12, 18], { prio: 10,
+          ext: S.code ? [0, 0, 1] : [2, 5, 10], extLabel: "Preparación de material y fármacos", wlab: "Preparación de IOT",
+          fx: [{ flag: "intubated" }, { v: "spo2", to: 97, tau: 4 }, { v: "rr", to: 16, tau: 2 }], ln: "Intubación orotraqueal y ventilación mecánica protectora" }),
+        T("ecg", "ECG de 12 derivaciones", "diag", ["mon"], ["TCAE"], [2, 3, 5], { prio: 10,
+          onEnd: c => c.flags.stemi ? "ECG: elevación del ST en V1–V4 (SCACEST anterior)" : "ECG: ritmo sinusal sin elevación del ST", logKind: "res" }),
+        T("via", "Vías y analítica", "est", ["box"], ["ENF"], [4, 7, 12], { prio: 9 }),
+        T("gas", "Gasometría arterial", "diag", ["via"], ["ENF"], [2, 3, 5], { prio: 8, measure: true,
+          onEnd: c => `Gasometría arterial: pH ${(7.36 - (c.v("lac") - 1) * 0.02).toFixed(2).replace(".", ",")}, lactato ${f1(c.v("lac"))} mmol/L`, logKind: "res" }),
+        T("lab", "Resultados de laboratorio", "diag", ["via"], [], LAB[S.lab], { kind: "bg", measure: true, wdur: true, wlab: "Laboratorio (en paralelo)",
+          onEnd: c => `Analítica: troponina T-us ${c.flags.stemi ? "1.840" : "210"} ng/L, K 3,6 mmol/L, lactato ${f1(c.v("lac"))} mmol/L`, logKind: "res" }),
+        T("eco", "Ecocardioscopia", "diag", ["iot"], ["MU"], [5, 8, 12], { prio: 7,
+          onEnd: c => c.flags.stemi ? "Ecocardioscopia: acinesia anterior, FEVI estimada 35 %, sin derrame" : "Ecocardioscopia: FEVI conservada, sin derrame ni dilatación de VD", logKind: "res" }),
+        T("nad", "Noradrenalina (PAM ≥ 65)", "trat", ["eco"], ["ENF", "MU"], [5, 8, 12], { prio: 9,
+          cond: c => c.map() < 65, why: "PAM ≥ 65", fx: [{ v: "sbp", to: 112, tau: 10 }, { v: "dbp", to: 62, tau: 10 }, { flag: "vaso" }] }),
+        T("temp", "Control de temperatura y sedación", "trat", ["iot"], ["ENF"], [5, 8, 12], {
+          fx: [{ v: "temp", to: 36.5, tau: 60 }, { mul: { sbp: 0.6 } }], ln: "Sedoanalgesia y control activo de temperatura (evitar fiebre)" }),
+        T("hemo", "Activación de hemodinámica", "dec", ["ecg"], ["MU"], [2, 3, 5], { cond: c => c.flags.stemi, why: "sin criterios de SCACEST", ln: "Activación de la sala de hemodinámica (código infarto)" }),
+        T("tc", "TC craneal ± angio-TC tórax", "diag", ["iot", "nad"], ["TC", "MU", "ENF", "CEL"], [12, 15, 25], {
+          cond: c => !c.flags.stemi, why: "SCACEST: prioridad coronariografía", ext: mul([5, 15, 40], P.ext), extLabel: "Disponibilidad de TC", wlab: "Imagen (RX/TC)",
+          onEnd: () => "TC craneal sin hallazgos agudos; angio-TC sin TEP", logKind: "res" }),
+        T("avisoI", "Aviso al intensivista", "dec", [early ? "mon" : "iot"], ["MU"], [1, 2, 3], { prio: 7 }),
+        T("valI", "Valoración por intensivista", "dec", ["avisoI"], ["INT", "MU"], [10, 15, 25], { ext: INT_RESP[S.intens], extLabel: "Llegada del intensivista", wlab: "Llegada del intensivista" }),
+        ...tail(S, ["valI", "lab", "gas", "tc", "nad", "hemo"], scn, { coro: true }),
+      ];
+    },
+  },
+};
+
+/* ========================= Fisiología ========================= */
+const VARS = ["hr", "sbp", "dbp", "rr", "spo2", "temp", "gcs", "lac"];
+const LIM = { hr: [30, 190], sbp: [40, 210], dbp: [20, 120], rr: [4, 48], spo2: [55, 100], temp: [33, 41.5], gcs: [3, 15], lac: [0.6, 16] };
+function mkPhys(p){ return { x: { ...p.x }, drift: { ...p.drift }, mul: Object.fromEntries(VARS.map(v => [v, 1])), tg: {}, ramps: [] }; }
+function stepPhys(P, dt, t){
+  const map = (P.x.sbp + 2 * P.x.dbp) / 3;
+  for (const v of VARS){
+    let d;
+    if (P.tg[v]) d = (P.tg[v].to - P.x[v]) * dt / P.tg[v].tau;
+    else if (v === "lac") d = map < 65 ? Math.max(P.drift.lac, 0.012) * P.mul.lac * dt : -0.02 * dt;
+    else d = P.drift[v] * P.mul[v] * dt;
+    P.x[v] += d;
+  }
+  for (const r of P.ramps) if (t >= r.from) P.x[r.v] += r.d * (dt / r.tau) * Math.exp(-(t - r.from) / r.tau);
+  for (const v of VARS) P.x[v] = clamp(P.x[v], LIM[v][0], LIM[v][1]);
+}
+function news2(s){
+  let n = 0; const rr = s.rr, sp = s.spo2, sb = s.sbp, hr = s.hr, tp = s.temp;
+  n += rr <= 8 ? 3 : rr <= 11 ? 1 : rr <= 20 ? 0 : rr <= 24 ? 2 : 3;
+  n += sp <= 91 ? 3 : sp <= 93 ? 2 : sp <= 95 ? 1 : 0;
+  n += s.o2 ? 2 : 0;
+  n += sb <= 90 ? 3 : sb <= 100 ? 2 : sb <= 110 ? 1 : sb < 220 ? 0 : 3;
+  n += hr <= 40 ? 3 : hr <= 50 ? 1 : hr <= 90 ? 0 : hr <= 110 ? 1 : hr <= 130 ? 2 : 3;
+  n += (s.iot || s.gcs < 15) ? 3 : 0;
+  n += tp <= 35 ? 3 : tp <= 36 ? 1 : tp <= 38 ? 0 : tp <= 39 ? 1 : 2;
+  return n;
+}
+
+/* ========================= Motor de simulación ========================= */
+function simulate(key, S, seed, opts = {}){
+  const scn = SC[key];
+  const rnd = mulberry32(seed);
+  const tri = (a, b, c) => { if (c <= a) return a; b = clamp(b, a, c); const u = rnd(), f = (b - a) / (c - a);
+    return u < f ? a + Math.sqrt(u * (c - a) * (b - a)) : c - Math.sqrt((1 - u) * (c - a) * (c - b)); };
+  const P = PRESS[S.press];
+  const phys = mkPhys(scn.phys);
+  const flags = {};
+  const ctx = { S, rnd, tri, flags, phys, t: 0, v: k => phys.x[k], map: () => (phys.x.sbp + 2 * phys.x.dbp) / 3 };
+  for (let i = 0; i < 8; i++) rnd();
+  const gz = () => { let u = 0; for (let i = 0; i < 6; i++) u += rnd(); return (u - 3) / 1.22; };
+  for (const v of ["hr", "sbp", "dbp", "rr", "spo2"]) phys.x[v] *= 1 + gz() * (v === "spo2" ? 0.02 : 0.07);
+  { const k = 0.7 + rnd() * 0.6; for (const v of VARS) phys.drift[v] *= k; }
+  for (const v of VARS) phys.x[v] = clamp(phys.x[v], LIM[v][0], LIM[v][1]);
+  if (scn.init) scn.init(ctx);
+  const R = {};
+  const tasks = scn.tasks(S, scn).map(d => ({ ...d, st: "pend", ready: null, extEnd: null, q: null, start: null, end: null }));
+  const byId = Object.fromEntries(tasks.map(k => [k.id, k]));
+  for (const k of tasks) for (const r of k.res) if (!R[r]) R[r] = { key: r, cap: r === "ENF" ? S.nurses : RES[r].cap, used: 0, ivs: [], block: 0 };
+  const log = [], trend = [], meas = [];
+  const full = !opts.fast;
+  const L = (t, txt, kind, ph) => { if (full) log.push({ t, txt, kind, ph }); };
+  const smp = spec => typeof spec === "function" ? spec(ctx) : (spec ? tri(spec[0], spec[1], spec[2]) : 0);
+  const applyFx = (k, t) => {
+    const list = typeof k.fx === "function" ? k.fx(ctx) : (k.fx || []);
+    for (const e of list){
+      if (e.flag) flags[e.flag] = true;
+      if (e.mul) for (const v in e.mul) phys.mul[v] *= e.mul[v];
+      if (e.to != null) phys.tg[e.v] = { to: e.to, tau: e.tau };
+      if (e.d != null) phys.ramps.push({ v: e.v, d: e.d, tau: e.tau, from: t });
+    }
+  };
+  const depOk = d => !byId[d] || byId[d].st === "done" || byId[d].st === "skip";
+  L(0, scn.arrival, "mile", "tri");
+
+  const dt = 0.25; let t = 0;
+  while (t < 900){
+    ctx.t = t;
+    let changed = true, guard = 0;
+    while (changed && guard++ < 50){
+      changed = false;
+      for (const k of tasks) if (k.st === "run" && t >= k.end - 1e-9){
+        k.st = "done";
+        for (const r of k.res){ R[r].used--; R[r].ivs.push({ id: k.id, n: k.n, ph: k.ph, s: k.start, e: k.end }); }
+        if (k.fxAt !== "start") applyFx(k, t);
+        if (k.measure) meas.push({ t, lac: phys.x.lac });
+        if (k.onEnd) L(t, k.onEnd(ctx), k.logKind || "res", k.ph);
+        changed = true;
+      }
+      for (const k of tasks) if (k.st === "pend" && k.deps.every(depOk)){
+        k.ready = t;
+        if (k.cond && !k.cond(ctx)){ k.st = "skip"; L(t, `No indicado: ${k.n.toLowerCase()} (${k.why})`, "skip", k.ph); changed = true; continue; }
+        const e = smp(k.ext); k.extEnd = t + e; k.st = "ext";
+        if (e >= 2 && k.extLabel) L(t, `En espera: ${k.extLabel.toLowerCase()} (≈ ${Math.round(e)} min)`, "wait", k.ph);
+        changed = true;
+      }
+      for (const k of tasks) if (k.st === "ext" && t >= k.extEnd - 1e-9){ k.st = "queue"; k.q = t; changed = true; }
+      const qs = tasks.filter(k => k.st === "queue").sort((a, b) => (b.prio || 0) - (a.prio || 0) || a.q - b.q);
+      for (const k of qs){
+        if (k.res.every(r => R[r].used < R[r].cap)){
+          const staff = k.res.some(r => r !== "RX" && r !== "TC");
+          k.dur = Math.max(0, smp(k.dur)) * (staff ? P.dur : 1);
+          k.start = t; k.end = t + k.dur; k.st = "run";
+          for (const r of k.res) R[r].used++;
+          if (k.fxAt === "start") applyFx(k, t);
+          if (!k.mile){
+            const who = k.res.length ? " · " + k.res.map(r => RES[r].s).join(", ") : "";
+            L(t, (k.startText || k.ln || k.n) + who, "start", k.ph);
+          }
+          changed = true;
+        }
+      }
+    }
+    for (const k of tasks) if (k.st === "queue") for (const r of k.res) if (R[r].used >= R[r].cap) R[r].block += dt;
+    if (full && Math.abs(t * 2 - Math.round(t * 2)) < 1e-6){
+      const x = phys.x;
+      const s = { t, hr: x.hr, sbp: x.sbp, dbp: x.dbp, rr: x.rr, spo2: x.spo2, temp: x.temp, gcs: x.gcs, lac: x.lac, o2: !!flags.o2, iot: !!flags.intubated, oaf: !!flags.oaf, vaso: !!flags.vaso };
+      s.news = news2(s); trend.push(s);
+    }
+    if (byId.uci.st === "done") break;
+    stepPhys(phys, dt, t);
+    t += dt;
+  }
+  const g = id => byId[id];
+  const r = {
+    key, S, seed, tasks, byId, R, log, trend, meas, flags, end: byId.uci.end ?? t,
+    st: id => g(id) && g(id).st !== "skip" ? g(id).start : null,
+    en: id => g(id) && g(id).st !== "skip" ? g(id).end : null,
+  };
+  const mus = tasks.filter(k => k.res.includes("MU") && k.start != null).map(k => k.start);
+  r.firstMD = mus.length ? Math.min(...mus) : null;
+  return r;
+}
+
+function kpiList(r){
+  const scn = SC[r.key];
+  const k = scn.keyKpi(r);
+  return [
+    { l: "Llegada → fin del triaje", v: r.en("tri"), at: r.en("tri"), tgt: 10 },
+    { l: "Triaje → primera valoración médica (rojo: inmediata)", v: r.firstMD - r.en("tri"), at: r.firstMD, tgt: 5 },
+    k,
+    { l: "Aviso → valoración por intensivista", v: r.st("valI") - r.en("avisoI"), at: r.st("valI"), tgt: 30 },
+    { l: "Triaje → decisión de ingreso en UCI", v: r.en("dec") - r.en("tri"), at: r.en("dec"), tgt: 120 },
+    { l: "Decisión → salida del box (boarding)", v: r.st("tras") - r.en("dec"), at: r.st("tras"), tgt: 60 },
+    { l: "Estancia en el box crítico", v: r.st("tras") - r.st("box"), at: r.st("tras"), tgt: null },
+    { l: "Llegada → ingreso en UCI", v: r.en("uci"), at: r.en("uci"), tgt: null },
+  ];
+}
+function segments(r){
+  return [
+    { l: "Llegada → triaje", v: r.en("tri"), c: "--ph-tri" },
+    { l: "Triaje → decisión", v: r.en("dec") - r.en("tri"), c: "--ph-est" },
+    { l: "Espera de cama", v: r.en("cama") - r.en("dec"), c: "--ph-dec" },
+    { l: "Preparación", v: r.st("tras") - r.en("cama"), c: "--ph-trat" },
+    { l: "Traslado" + (r.key === "pcr" ? " (± hemodinámica)" : ""), v: r.en("uci") - r.st("tras"), c: "--ph-tras" },
+  ];
+}
+
+/* ========================= Estado de la interfaz ========================= */
+const state = { key: "sepsis", seed: 20261122, tc: 0, playing: false, speed: 180, pred: true, run: null, mc: null, ref: null, mcKey: null };
+const settings = () => ({
+  nurses: +document.querySelector('input[name="nurses"]:checked').value,
+  icuOcc: +$("#occ").value,
+  intens: $("#intens").value,
+  press: +document.querySelector('input[name="press"]:checked').value,
+  lab: $("#lab").value,
+  code: $("#code").checked,
+});
+const settingsKey = () => state.key + "|" + JSON.stringify(settings());
+
+function buildCases(){
+  const box = $("#cases"); box.innerHTML = "";
+  for (const k in SC){
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "case"; b.dataset.k = k; b.setAttribute("aria-pressed", k === state.key);
+    b.innerHTML = `<b>${SC[k].name}</b><span>${SC[k].sub}</span>`;
+    b.onclick = () => { state.key = k; state.tc = 0; state.ref = null; state.mc = null; buildCases(); applyCase(); resim(); runMC(); if (!reduceMotion) setPlaying(true); };
+    box.appendChild(b);
+  }
+}
+function applyCase(){
+  const scn = SC[state.key];
+  $("#codeLabel").textContent = scn.codeLabel;
+  $("#codeHint").textContent = scn.codeHint;
+  $("#triageLine").innerHTML =
+    `<span><span class="k">Diagrama de presentación:</span> <b>${scn.mts.chart}</b></span>` +
+    `<span><span class="k">Discriminador:</span> <b>${scn.mts.disc}</b></span>` +
+    `<span><span class="k">Nivel:</span> <b style="color:var(--mts-r)">1 · ROJO</b> · tiempo máximo de atención 0 min</span>` +
+    `<span><span class="k">Caso:</span> ${scn.sub}</span>`;
+}
+
+function resim(){
+  state.run = simulate(state.key, settings(), state.seed);
+  state.tc = Math.min(state.tc, state.run.end);
+  $("#scrub").max = state.run.end;
+  $("#ptid").textContent = "Paciente n.º " + String(state.seed).slice(-5);
+  buildGantt(); lastLogN = -1; lastFrameKey = "";
+  updateOccHint();
+  const stale = state.mc && state.mcKey !== settingsKey();
+  $("#mcStale").textContent = stale ? "Los parámetros han cambiado: vuelve a ejecutar para actualizar la distribución." : "";
+  render(true);
+}
+
+/* ========================= Cronograma (SVG) ========================= */
+let GW = 1000; const LW = 250, RH = 24, TOP = 26;
+let gx = t => t, gRows = [];
+function buildGantt(){
+  const r = state.run, svg = $("#gantt");
+  GW = Math.max(740, Math.round(svg.parentElement.clientWidth || 1000));
+  const axisMax = Math.max(60, Math.ceil(r.end / 30) * 30);
+  const x0 = LW + 8, x1 = GW - 14;
+  gx = t => x0 + (t / axisMax) * (x1 - x0);
+  const rows = r.tasks; gRows = rows;
+  const H = TOP + rows.length * RH + 6;
+  svg.setAttribute("viewBox", `0 0 ${GW} ${H}`);
+  const step = axisMax > 300 ? 60 : axisMax > 150 ? 30 : 15;
+  let s = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-line" x1="0" y1="0" x2="0" y2="6"/></pattern>
+    <clipPath id="gclip"><rect id="gclipR" x="0" y="0" width="${x0}" height="${H}"/></clipPath></defs>`;
+  rows.forEach((k, i) => { if (i % 2 === 0) s += `<rect class="rowbg" x="0" y="${TOP + i * RH}" width="${GW}" height="${RH}"/>`; });
+  for (let m = 0; m <= axisMax; m += step){
+    s += `<line class="grid" x1="${gx(m)}" x2="${gx(m)}" y1="${TOP - 4}" y2="${H}"/><text class="ax" x="${gx(m)}" y="${TOP - 9}" text-anchor="middle">${hhmm(m)}</text>`;
+  }
+  const bars = () => {
+    let b = "";
+    rows.forEach((k, i) => {
+      const y = TOP + i * RH, c = `var(${PHVAR[k.ph]})`;
+      if (k.st === "skip"){ b += `<text class="skip" x="${gx(k.ready) + 4}" y="${y + 15.5}">no indicado · ${k.why}</text>`; return; }
+      if (k.ready == null) return;
+      const ws = k.ready, we = k.start ?? k.extEnd ?? k.ready;
+      if (we - ws > 0.2) b += `<rect x="${gx(ws)}" y="${y + 6}" width="${Math.max(1, gx(we) - gx(ws))}" height="${RH - 12}" fill="url(#hatch)" stroke="var(--hatch)" stroke-width=".6"/>`;
+      if (k.start == null) return;
+      if (k.mile){
+        const cx = gx(k.start), cy = y + RH / 2;
+        b += `<path d="M${cx} ${cy - 7}L${cx + 7} ${cy}L${cx} ${cy + 7}L${cx - 7} ${cy}Z" fill="${c}"/>`;
+      } else {
+        const w = Math.max(2, gx(k.end) - gx(k.start));
+        b += k.wait
+          ? `<rect x="${gx(k.start)}" y="${y + 5}" width="${w}" height="${RH - 10}" fill="url(#hatch)" stroke="${c}" stroke-width="1.5" rx="2"/>`
+          : `<rect x="${gx(k.start)}" y="${y + 4}" width="${w}" height="${RH - 8}" fill="${c}" fill-opacity="${k.kind === "bg" ? .45 : 1}" rx="2"/>`;
+      }
+    });
+    return b;
+  };
+  s += `<g class="pred">${bars()}</g><g clip-path="url(#gclip)">${bars()}</g>`;
+  rows.forEach((k, i) => {
+    const y = TOP + i * RH;
+    const tip = `${k.ln || k.n}${k.res.length ? " · " + k.res.map(x => RES[x].n).join(", ") : ""}${k.start != null ? ` · ${hhmm(k.start)}–${hhmm(k.end)}` : ""}`;
+    s += `<g><title>${tip}</title><circle class="dot" id="gd${i}" cx="11" cy="${y + RH / 2}" r="4.5" fill="var(--line)"/>` +
+         `<text class="lbl${k.st === "skip" ? " skipped" : ""}" id="gl${i}" x="22" y="${y + 15.5}">${k.n}</text></g>`;
+  });
+  s += `<line class="cursor" id="gcur" x1="${x0}" x2="${x0}" y1="${TOP - 4}" y2="${H}"/><text class="cursor-t" id="gcurT" x="${x0 + 4}" y="${H - 4}"></text>`;
+  svg.innerHTML = s;
+  svg.classList.toggle("nopred", !state.pred);
+}
+function updateGantt(tc){
+  const X = gx(tc);
+  const cr = document.getElementById("gclipR"); if (cr) cr.setAttribute("width", X);
+  const cur = $("#gcur"); cur.setAttribute("x1", X); cur.setAttribute("x2", X);
+  const ct = $("#gcurT"); ct.setAttribute("x", X + 4); ct.textContent = hhmm(tc);
+  gRows.forEach((k, i) => {
+    const d = document.getElementById("gd" + i); if (!d) return;
+    let f = "var(--line)";
+    if (k.st === "skip" && k.ready <= tc) f = "var(--muted)";
+    else if (k.start != null && k.end <= tc && (k.end > k.start || k.start <= tc)) f = "var(--ok)";
+    else if (k.start != null && k.start <= tc) f = `var(${PHVAR[k.ph]})`;
+    else if (k.ready != null && k.ready <= tc) f = "var(--warn)";
+    d.setAttribute("fill", f);
+  });
+}
+
+/* ========================= Monitor ========================= */
+function sampleAt(tc){
+  const tr = state.run.trend; if (!tr.length) return null;
+  const i = clamp(Math.floor(tc * 2), 0, tr.length - 1), j = Math.min(i + 1, tr.length - 1);
+  const a = tr[i], b = tr[j], f = clamp(tc * 2 - i, 0, 1);
+  const o = { ...a }; for (const v of VARS) o[v] = a[v] + (b[v] - a[v]) * f;
+  return o;
+}
+let noise = { hr: 0, sbp: 0, dbp: 0, rr: 0, spo2: 0 }, lastNoise = 0;
+function updateMonitor(tc, now){
+  const s = sampleAt(tc); if (!s) return;
+  const r = state.run;
+  if (now - lastNoise > 1100){ lastNoise = now;
+    noise = { hr: (Math.random() - .5) * 4, sbp: (Math.random() - .5) * 4, dbp: (Math.random() - .5) * 3, rr: (Math.random() - .5) * 2, spo2: (Math.random() - .5) * 1.2 }; }
+  const started = r.st("box") != null && tc >= r.st("box");
+  const atUci = r.en("uci") != null && tc >= r.en("uci");
+  const live = started && !atUci;
+  const hr = Math.round(s.hr + noise.hr), sbp = Math.round(s.sbp + noise.sbp), dbp = Math.round(s.dbp + noise.dbp);
+  const spo2 = Math.round(clamp(s.spo2 + noise.spo2, 50, 100)), rr = Math.round(s.rr + (s.iot ? 0 : noise.rr));
+  const map = Math.round((sbp + 2 * dbp) / 3);
+  const set = (id, v) => { const e = document.getElementById(id); if (e.textContent !== String(v)) e.textContent = v; };
+  set("vHR", live ? hr : "—"); set("vSPO2", live ? spo2 : "—"); set("vBP", live ? `${sbp}/${dbp}` : "—/—");
+  set("vMAP", live ? `PAM ${map}${s.vaso ? " · NAD" : ""}` : "");
+  set("vRR", live ? rr : "—"); set("vT", live ? f1(s.temp) : "—");
+  set("vGCS", live ? (s.iot ? "3T" : Math.round(s.gcs)) : "—");
+  set("vGCSn", live ? (s.iot ? "sedación + IOT" : "") : "");
+  set("vO2", live ? (s.iot ? "VM · FiO₂ 0,6" : s.oaf ? "alto flujo 60 L/min" : s.o2 ? "O₂ reservorio" : "aire ambiente") : "");
+  set("vVent", live ? (s.iot ? "ventilación mecánica" : "espontánea") : "");
+  set("vRhythm", live ? SC[r.key].rhythm : "");
+  const m = r.meas.filter(x => x.t <= tc).pop();
+  set("vLAC", m ? f1(m.lac) : "—");
+  set("vLACt", m ? `hace ${Math.round(tc - m.t)} min` : "sin medir");
+  document.getElementById("mLAC").classList.toggle("alarm", !!m && m.lac >= 4);
+  const news = live ? news2({ ...s, sbp, hr, spo2, rr }) : null;
+  set("vNEWS", live ? news : "—");
+  set("vSI", live ? (hr / sbp).toFixed(2).replace(".", ",") : "—");
+  set("vQS", live ? ((rr >= 22) + (sbp <= 100) + (s.iot || s.gcs < 15 ? 1 : 0)) : "—");
+  const al = [];
+  const tog = (id, on) => document.getElementById(id).classList.toggle("alarm", live && on);
+  tog("mBP", map < 65); tog("mSPO2", spo2 < 90); tog("mHR", hr > 130 || hr < 45); tog("mRR", !s.iot && (rr > 28 || rr < 8));
+  if (live){ if (map < 65) al.push("PAM BAJA"); if (spo2 < 90) al.push("DESATURACIÓN"); if (hr > 130) al.push("TAQUICARDIA"); }
+  set("monAlarm", al.slice(0, 2).join(" · "));
+  ecgHR = live ? hr : 0;
+  ecgOn = live;
+}
+function loc(r, tc){
+  const on = id => r.st(id) != null && r.st(id) <= tc && tc < r.en(id);
+  if (r.en("uci") != null && tc >= r.en("uci")) return "UCI";
+  if (r.byId.coro && on("coro")) return "Hemodinámica";
+  if (on("tras") || (r.byId.coro && r.en("tras") != null && tc >= r.en("tras"))) return "Traslado";
+  if (r.byId.tc && on("tc")) return "TC";
+  if (r.st("box") != null && tc >= r.st("box")) return "Box crítico";
+  if (r.st("tri") != null && tc >= r.st("tri")) return "Triaje";
+  return "Admisión";
+}
+
+/* ECG */
+const ecgC = $("#ecg"), ecgX = ecgC.getContext("2d");
+let ecgHR = 0, ecgOn = false, ecgPos = 0, ecgPh = 0, ecgLastY = null, ecgLastT = 0;
+function sizeCanvas(c){ const d = window.devicePixelRatio || 1; const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)){ c.width = Math.round(w * d); c.height = Math.round(h * d); return true; } return false; }
+function ecgWave(p){ const g = (c, w, a) => a * Math.exp(-((p - c) ** 2) / (2 * w * w)); return g(.14, .025, .12) + g(.27, .006, -.12) + g(.29, .008, 1) + g(.31, .007, -.25) + g(.52, .04, .28); }
+function drawECG(now){
+  if (sizeCanvas(ecgC)){ ecgX.fillStyle = cssv("--mon-panel"); ecgX.fillRect(0, 0, ecgC.width, ecgC.height); ecgPos = 0; ecgLastY = null; }
+  const d = window.devicePixelRatio || 1, W = ecgC.width, H = ecgC.height;
+  const dt = Math.min(0.1, (now - (ecgLastT || now)) / 1000); ecgLastT = now;
+  const pxs = 110 * d; let n = Math.max(1, Math.round(pxs * dt));
+  if (reduceMotion){ n = 0; }
+  ecgX.strokeStyle = cssv("--mon-hr"); ecgX.lineWidth = 1.6 * d; ecgX.lineJoin = "round";
+  for (let i = 0; i < n; i++){
+    ecgX.fillStyle = cssv("--mon-panel"); ecgX.fillRect(ecgPos, 0, 14 * d, H);
+    const bps = ecgHR / 60;
+    ecgPh += bps / pxs; if (ecgPh >= 1) ecgPh -= 1;
+    const amp = ecgOn ? ecgWave(ecgPh) : 0;
+    const y = H * 0.68 - amp * H * 0.5;
+    if (ecgLastY != null && ecgPos > 0){ ecgX.beginPath(); ecgX.moveTo(ecgPos - 1, ecgLastY); ecgX.lineTo(ecgPos, y); ecgX.stroke(); }
+    ecgLastY = y; ecgPos++;
+    if (ecgPos >= W){ ecgPos = 0; ecgLastY = null; }
+  }
+}
+function drawStaticECG(){
+  sizeCanvas(ecgC); const d = window.devicePixelRatio || 1, W = ecgC.width, H = ecgC.height;
+  ecgX.fillStyle = cssv("--mon-panel"); ecgX.fillRect(0, 0, W, H);
+  if (!ecgOn) return;
+  ecgX.strokeStyle = cssv("--mon-hr"); ecgX.lineWidth = 1.6 * d; ecgX.beginPath();
+  const pxs = 110 * d; let ph = 0;
+  for (let x = 0; x < W; x++){ ph += (ecgHR / 60) / pxs; if (ph >= 1) ph -= 1; const y = H * .68 - ecgWave(ph) * H * .5; x ? ecgX.lineTo(x, y) : ecgX.moveTo(x, y); }
+  ecgX.stroke();
+}
+
+/* Tendencias */
+const trC = $("#trend"), trX = trC.getContext("2d");
+function drawTrend(tc){
+  sizeCanvas(trC);
+  const d = window.devicePixelRatio || 1, W = trC.width, H = trC.height, r = state.run, tr = r.trend;
+  trX.fillStyle = cssv("--mon-panel"); trX.fillRect(0, 0, W, H);
+  const padL = 26 * d, padR = 6 * d, top = 8 * d, mid = H * 0.62, bot = H - 16 * d;
+  const tmax = Math.max(60, Math.ceil(r.end / 30) * 30);
+  const X = t => padL + (t / tmax) * (W - padL - padR);
+  const Y1 = v => top + (1 - (v - 20) / 170) * (mid - top - 6 * d);
+  const Y2 = v => mid + 4 * d + (1 - (v - 70) / 30) * (bot - mid - 4 * d);
+  trX.font = `${9 * d}px "IBM Plex Mono", monospace`; trX.fillStyle = cssv("--mon-dim"); trX.strokeStyle = cssv("--mon-line"); trX.lineWidth = 1;
+  for (const v of [40, 80, 120, 160]){ trX.beginPath(); trX.moveTo(padL, Y1(v)); trX.lineTo(W - padR, Y1(v)); trX.stroke(); trX.fillText(v, 2 * d, Y1(v) + 3 * d); }
+  for (const v of [80, 90, 100]){ trX.beginPath(); trX.moveTo(padL, Y2(v)); trX.lineTo(W - padR, Y2(v)); trX.stroke(); trX.fillText(v, 2 * d, Y2(v) + 3 * d); }
+  const step = tmax > 300 ? 60 : tmax > 150 ? 30 : 15;
+  for (let m = 0; m <= tmax; m += step){ trX.fillText(hhmm(m), X(m) - 12 * d, H - 3 * d); }
+  trX.setLineDash([3 * d, 3 * d]); trX.strokeStyle = cssv("--mon-dim");
+  trX.beginPath(); trX.moveTo(padL, Y1(65)); trX.lineTo(W - padR, Y1(65)); trX.stroke(); trX.setLineDash([]);
+  const t0 = r.st("box") ?? 0;
+  const line = (key, col, Y, a, b, alpha) => {
+    trX.globalAlpha = alpha; trX.strokeStyle = col; trX.lineWidth = 1.6 * d; trX.beginPath(); let st = false;
+    for (const s of tr){ if (s.t < a || s.t > b) continue; const xx = X(s.t), yy = Y(s[key]); st ? trX.lineTo(xx, yy) : (trX.moveTo(xx, yy), st = true); }
+    trX.stroke(); trX.globalAlpha = 1;
+  };
+  const cHR = cssv("--mon-hr"), cBP = cssv("--mon-bp"), cS = cssv("--mon-spo2");
+  const endAt = r.en("uci") ?? r.end;
+  if (state.pred){ line("hr", cHR, Y1, tc, endAt, .25); line("sbp", cBP, Y1, tc, endAt, .25); line("dbp", cBP, Y1, tc, endAt, .25); line("spo2", cS, Y2, tc, endAt, .25); }
+  const b = Math.min(tc, endAt);
+  if (b > t0){ line("hr", cHR, Y1, t0, b, 1); line("sbp", cBP, Y1, t0, b, 1); line("dbp", cBP, Y1, t0, b, 1); line("spo2", cS, Y2, t0, b, 1); }
+  // marcas de intervención
+  const marks = ["atb", "nad", "iot", "ptm", "dren", "flu", "dec"].filter(id => r.st(id) != null);
+  for (const id of marks){
+    const t = r.st(id); const xx = X(t); const past = t <= tc;
+    trX.globalAlpha = past ? 1 : (state.pred ? .3 : 0);
+    trX.fillStyle = cssv("--mon-gcs"); trX.fillRect(xx - .5 * d, top, 1 * d, 5 * d);
+    trX.fillText({ atb: "ATB", nad: "NAD", iot: "IOT", ptm: "PTM", dren: "DT", flu: "SF", dec: "UCI" }[id], xx + 2 * d, top + 6 * d);
+    trX.globalAlpha = 1;
+  }
+  trX.strokeStyle = cssv("--mon-alarm"); trX.lineWidth = 1 * d; trX.beginPath(); trX.moveTo(X(tc), top); trX.lineTo(X(tc), bot); trX.stroke();
+}
+
+/* ========================= Recursos, registro, KPI ========================= */
+function updateResources(tc){
+  const r = state.run;
+  const keys = Object.keys(RES).filter(k => r.R[k]);
+  const html = keys.map(k => {
+    const R = r.R[k];
+    const cur = R.ivs.filter(iv => iv.s <= tc && tc < iv.e);
+    const busy = R.ivs.reduce((a, iv) => a + Math.max(0, Math.min(iv.e, tc) - iv.s), 0);
+    const u = tc > 0 ? clamp(busy / (R.cap * tc), 0, 1) : 0;
+    let slots = ""; for (let i = 0; i < R.cap; i++){ const c = cur[i]; slots += `<i style="${c ? `background:var(${PHVAR[c.ph]});border-color:var(${PHVAR[c.ph]})` : ""}"></i>`; }
+    return `<div class="res"><span class="n">${RES[k].n}${k === "ENF" ? ` <span class="mono" style="color:var(--muted);font-size:.74rem">×${R.cap}</span>` : ""}</span><span class="slots">${slots}</span>
+      <span class="what">${cur.length ? cur.map(c => c.n).join(" · ") : "Libre"}</span>
+      <div class="ubar"><b style="width:${(u * 100).toFixed(0)}%"></b></div><span class="u" style="grid-column:1/-1;justify-self:start">${Math.round(u * 100)} % ocupado</span></div>`;
+  }).join("");
+  const el = $("#resList"); if (el._h !== html){ el.innerHTML = html; el._h = html; }
+}
+let lastLogN = -1;
+function updateLog(tc){
+  const items = state.run.log.filter(e => e.t <= tc);
+  if (items.length === lastLogN) return;
+  const fresh = items.length - Math.max(0, lastLogN);
+  lastLogN = items.length;
+  $("#logCount").textContent = items.length + " entradas";
+  $("#log").innerHTML = items.slice().reverse().map((e, i) =>
+    `<li class="k-${e.kind}${i < fresh && fresh < 4 ? " fresh" : ""}"><time>${hhmm(e.t)}</time><span style="--c:var(${PHVAR[e.ph] || "--line"})">${e.txt}</span></li>`).join("");
+}
+function updateKpis(tc){
+  const list = kpiList(state.run);
+  const html = list.map(k => {
+    const known = k.at != null && k.at <= tc;
+    const has = k.v != null && isFinite(k.v);
+    const ok = k.tgt == null ? null : (has ? k.v <= k.tgt : null);
+    const stc = !has || k.tgt == null ? "st-na" : ok ? "st-ok" : "st-bad";
+    const chip = k.tgt == null ? `<span class="chip na">informativo</span>` : !has ? `<span class="chip na">—</span>` :
+      `<span class="chip ${ok ? "ok" : "bad"}">${ok ? "cumple" : "fuera de objetivo"}${known ? "" : " · previsto"}</span>`;
+    return `<div class="kpi ${known ? "" : "pending"} ${stc}"><span class="l">${k.l}</span><span class="v">${has ? fmin(k.v) : "—"}</span>
+      <div class="row"><span>${k.tgt != null ? "Objetivo ≤ " + k.tgt + " min" : "Sin objetivo fijado"}</span>${chip}</div></div>`;
+  }).join("");
+  const el = $("#kpis"); if (el._h !== html){ el.innerHTML = html; el._h = html; }
+}
+function updateFlow(tc){
+  const r = state.run, L = loc(r, tc);
+  const st = ["Admisión", "Triaje", "Box crítico", ...(r.byId.tc && r.byId.tc.st !== "skip" ? ["TC"] : []), "Traslado", ...(r.byId.coro && r.byId.coro.st !== "skip" ? ["Hemodinámica"] : []), "UCI"];
+  const idx = st.indexOf(L);
+  const html = st.map((s, i) => `<span class="${i === idx ? "now" : i < idx ? "past" : ""}">${s}</span>`).join("<i></i>");
+  const el = $("#flow"); if (el._h !== html){ el.innerHTML = html; el._h = html; }
+  $("#monLoc").textContent = L.toUpperCase();
+  const running = r.tasks.filter(k => k.start != null && k.start <= tc && tc < k.end && !k.mile);
+  let ph;
+  if (L === "UCI") ph = "Ingresado en UCI";
+  else if (running.length){ const order = ["tras", "dec", "trat", "diag", "est", "tri"]; ph = PH[order.find(o => running.some(k => k.ph === o))]; }
+  else ph = tc < (r.st("tri") ?? 0) ? "Llegada" : PH[(r.tasks.filter(k => k.end != null && k.end <= tc).pop() || { ph: "tri" }).ph];
+  $("#phase").textContent = ph;
+}
+
+let lastFrameKey = "";
+function render(force){
+  const tc = state.tc, now = performance.now();
+  $("#clock").textContent = "T+" + hhmm(tc);
+  const sc = $("#scrub"); if (document.activeElement !== sc || force) sc.value = tc;
+  updateGantt(tc); updateMonitor(tc, now); drawTrend(tc);
+  const fk = Math.floor(tc * 4) + "|" + state.seed;
+  if (force || fk !== lastFrameKey){ lastFrameKey = fk; updateResources(tc); updateLog(tc); updateKpis(tc); updateFlow(tc); }
+  if (reduceMotion) drawStaticECG();
+}
+
+/* ========================= Reproducción ========================= */
+let lastT = 0;
+function setPlaying(p){
+  state.playing = p;
+  if (p && state.tc >= state.run.end) state.tc = 0;
+  $("#play").textContent = p ? "❚❚ Pausa" : "▶ Reproducir";
+}
+function loop(now){
+  const dt = Math.min(0.1, (now - (lastT || now)) / 1000); lastT = now;
+  if (state.playing){
+    state.tc += dt * state.speed / 60;
+    if (state.tc >= state.run.end){ state.tc = state.run.end; setPlaying(false); }
+    render(false);
+  } else {
+    updateMonitor(state.tc, now);
+  }
+  if (!reduceMotion) drawECG(now);
+  requestAnimationFrame(loop);
+}
+
+/* ========================= Monte Carlo ========================= */
+let mcToken = 0;
+function q(arr, p){ if (!arr.length) return null; const a = arr.slice().sort((x, y) => x - y); const i = (a.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return a[lo] + (a[hi] - a[lo]) * (i - lo); }
+function runMC(){
+  const N = +$("#mcN").value, S = settings(), key = state.key, tok = ++mcToken;
+  const out = { N, uci: [], kpis: null, seg: null, waits: {}, block: {}, S, key };
+  const kl = []; const seg = [];
+  let i = 0; const base = 7919;
+  $("#mcRun").disabled = true; $("#mcStale").textContent = "";
+  const chunk = () => {
+    if (tok !== mcToken) return;
+    const lim = Math.min(N, i + 40);
+    for (; i < lim; i++){
+      const r = simulate(key, S, base + i * 104729, { fast: true });
+      out.uci.push(r.en("uci"));
+      kl.push(kpiList(r).map(k => k.v));
+      seg.push(segments(r).map(s => s.v));
+      for (const k of r.tasks){
+        if (!k.wlab || k.st === "skip" || k.start == null) continue;
+        const w = k.wdur ? k.end - k.start : (k.extEnd - k.ready);
+        out.waits[k.wlab] = (out.waits[k.wlab] || 0) + w;
+      }
+      for (const rk in r.R) out.block[rk] = (out.block[rk] || 0) + r.R[rk].block;
+    }
+    $("#mcProg").style.width = (i / N * 100) + "%";
+    if (i < N) setTimeout(chunk, 0);
+    else {
+      out.kpis = kl; out.seg = seg; state.mc = out; state.mcKey = settingsKey();
+      $("#mcRun").disabled = false; $("#mcRef").disabled = false;
+      renderMC();
+      setTimeout(() => { $("#mcProg").style.width = "0"; }, 600);
+    }
+  };
+  chunk();
+}
+function renderMC(){
+  const mc = state.mc; if (!mc) return;
+  const ex = state.run ? kpiList(state.run) : [];
+  const u = mc.uci;
+  const boardIdx = 5, decIdx = 4;
+  const col = j => mc.kpis.map(row => row[j]).filter(v => v != null && isFinite(v));
+  const stat = (l, v, s) => `<div class="stat"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+  const ref = state.ref && state.ref.key === mc.key ? state.ref : null;
+  const cmp = (cur, old) => { if (old == null) return ""; const d = Math.round(cur - old); return d === 0 ? " · igual que referencia" : ` · ${d > 0 ? "+" : "−"}${Math.abs(d)} min vs ref.`; };
+  $("#mcStats").innerHTML =
+    stat("Llegada → UCI · mediana", fmin(q(u, .5)), "P10 " + fmin(q(u, .1)) + cmp(q(u, .5), ref && q(ref.uci, .5))) +
+    stat("Llegada → UCI · P90", fmin(q(u, .9)), "1 de cada 10 tarda más" + cmp(q(u, .9), ref && q(ref.uci, .9))) +
+    stat("Triaje → decisión · mediana", fmin(q(col(decIdx), .5)), "P90 " + fmin(q(col(decIdx), .9))) +
+    stat("Boarding · mediana", fmin(q(col(boardIdx), .5)), "P90 " + fmin(q(col(boardIdx), .9)));
+  // Histograma
+  const all = u.concat(ref ? ref.uci : []);
+  const bw = 15, lo = Math.floor(Math.min(...all) / bw) * bw, hi = Math.ceil(Math.max(...all) / bw) * bw + bw;
+  const nb = Math.max(1, Math.round((hi - lo) / bw));
+  const cnt = a => { const h = new Array(nb).fill(0); for (const v of a) h[clamp(Math.floor((v - lo) / bw), 0, nb - 1)]++; return h.map(x => x / a.length); };
+  const h = cnt(u), hr = ref ? cnt(ref.uci) : null;
+  const ymax = Math.max(...h, ...(hr || [0])) * 1.12;
+  const L = 34, R = 590, Tp = 14, B = 200;
+  const X = v => L + (v - lo) / (hi - lo) * (R - L), Y = p => B - p / ymax * (B - Tp);
+  let s = `<line class="axis" x1="${L}" x2="${R}" y1="${B}" y2="${B}"/>`;
+  const yt = ymax > .3 ? .1 : ymax > .12 ? .05 : .02;
+  for (let p = 0; p <= ymax; p += yt){ s += `<line class="axis" x1="${L}" x2="${R}" y1="${Y(p)}" y2="${Y(p)}" stroke-dasharray="2 3"/><text x="${L - 4}" y="${Y(p) + 3}" text-anchor="end">${Math.round(p * 100)}%</text>`; }
+  h.forEach((p, i) => { const x0 = X(lo + i * bw), x1 = X(lo + (i + 1) * bw); s += `<rect class="bar" x="${x0 + .5}" y="${Y(p)}" width="${Math.max(0, x1 - x0 - 1)}" height="${B - Y(p)}"><title>${hhmm(lo + i * bw)}–${hhmm(lo + (i + 1) * bw)}: ${(p * 100).toFixed(1)} %</title></rect>`; });
+  if (hr){ let d = `M${X(lo)} ${B}`; hr.forEach((p, i) => { d += `L${X(lo + i * bw)} ${Y(p)}L${X(lo + (i + 1) * bw)} ${Y(p)}`; }); d += `L${X(hi)} ${B}`; s += `<path class="ref" d="${d}"/>`; }
+  const tstep = (hi - lo) > 360 ? 60 : 30;
+  for (let m = Math.ceil(lo / tstep) * tstep; m <= hi; m += tstep) s += `<text x="${X(m)}" y="${B + 14}" text-anchor="middle">${hhmm(m)}</text>`;
+  for (const [p, lab] of [[.5, "P50"], [.9, "P90"]]){ const v = q(u, p); s += `<line class="pl" x1="${X(v)}" x2="${X(v)}" y1="${Tp}" y2="${B}"/><text class="plt" x="${X(v) + 3}" y="${Tp + 8}">${lab} ${hhmm(v)}</text>`; }
+  s += `<text x="${R}" y="${B + 28}" text-anchor="end">horas:minutos desde la llegada · ${mc.N} pacientes simulados</text>`;
+  $("#hist").innerHTML = s;
+  $("#refNote").textContent = ref ? "línea discontinua: referencia fijada" : "";
+  // Segmentos
+  const segL = segments(state.run);
+  const means = segL.map((_, j) => mc.seg.reduce((a, row) => a + (row[j] || 0), 0) / mc.seg.length);
+  const tot = means.reduce((a, b) => a + b, 0);
+  $("#stack").innerHTML = means.map((m, j) => `<div style="width:${m / tot * 100}%;background:var(${segL[j].c})" title="${segL[j].l}: ${fmin(m)}"></div>`).join("");
+  $("#stackLeg").innerHTML = means.map((m, j) => `<span><i style="background:var(${segL[j].c})"></i>${segL[j].l} · <b class="mono">${fmin(m)}</b></span>`).join("");
+  // Cuellos de botella
+  const items = Object.entries(mc.waits).map(([l, v]) => ({ l, v: v / mc.N, res: false }))
+    .concat(Object.entries(mc.block).map(([k, v]) => ({ l: "Recurso ocupado: " + RES[k].s, v: v / mc.N, res: true })))
+    .filter(x => x.v >= 0.5).sort((a, b) => b.v - a.v).slice(0, 8);
+  const vmax = Math.max(1, ...items.map(x => x.v));
+  $("#bott").innerHTML = items.map(x => `<div class="brow"><span class="bl" title="${x.l}">${x.l}</span><span class="bt"><b class="${x.res ? "res" : ""}" style="width:${x.v / vmax * 100}%"></b></span><span class="bv">${fmin(x.v)}</span></div>`).join("") +
+    `<div class="stack-leg"><span><i style="background:var(--warn)"></i>Espera externa o de servicio</span><span><i style="background:var(--ph-trat)"></i>Tarea bloqueada por recurso propio</span></div>`;
+  // Tabla de cumplimiento
+  const kl = kpiList(state.run);
+  let t = `<tr><th>Indicador</th><th class="n">P50</th><th class="n">P90</th><th class="n">Cumple</th></tr>`;
+  kl.forEach((k, j) => {
+    const c = col(j); if (!c.length) return;
+    const pc = k.tgt != null ? Math.round(c.filter(v => v <= k.tgt).length / c.length * 100) + " %" : "—";
+    t += `<tr><td>${k.l}${k.tgt != null ? ` <span style="color:var(--muted)">(≤ ${k.tgt})</span>` : ""}</td><td class="n">${fmin(q(c, .5))}</td><td class="n">${fmin(q(c, .9))}</td><td class="n">${pc}</td></tr>`;
+  });
+  $("#ktab").innerHTML = t;
+}
+
+/* ========================= Eventos ========================= */
+function updateOccHint(){
+  const occ = +$("#occ").value, b = bedMode(occ);
+  $("#occv").textContent = occ + " %";
+  const mean = (b * 0.3 + b + b * 2.2) / 3;
+  $("#occhint").textContent = `Espera media estimada de cama ≈ ${fmin(mean)} (moda ${fmin(b)})`;
+}
+$("#play").onclick = () => setPlaying(!state.playing);
+$("#restart").onclick = () => { state.tc = 0; lastLogN = -1; render(true); };
+$("#speed").onchange = e => { state.speed = +e.target.value; };
+$("#newpt").onclick = () => { state.seed = Math.floor(Math.random() * 1e9); state.tc = 0; resim(); if (!reduceMotion) setPlaying(true); };
+$("#scrub").oninput = e => { state.tc = +e.target.value; lastLogN = -1; render(true); };
+$("#pred").onchange = e => { state.pred = e.target.checked; $("#gantt").classList.toggle("nopred", !state.pred); render(true); };
+document.querySelectorAll('input[name="nurses"],input[name="press"],#intens,#lab,#code').forEach(el => el.addEventListener("change", () => { lastLogN = -1; resim(); }));
+$("#occ").addEventListener("input", updateOccHint);
+$("#occ").addEventListener("change", () => { lastLogN = -1; resim(); });
+$("#mcRun").onclick = runMC;
+$("#mcRef").onclick = () => { if (state.mc){ state.ref = state.mc; renderMC(); $("#mcRef").textContent = "Referencia fijada ✓"; setTimeout(() => { $("#mcRef").textContent = "Fijar como referencia"; }, 1600); } };
+let rzT; window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { buildGantt(); render(true); }, 120); });
+if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => render(true));
+
+/* ========================= Arranque ========================= */
+buildCases(); applyCase(); resim();
+if (!reduceMotion) setPlaying(true); else { state.tc = state.run.en("dec") ?? 0; render(true); }
+requestAnimationFrame(loop);
+setTimeout(runMC, 60);
+</script>

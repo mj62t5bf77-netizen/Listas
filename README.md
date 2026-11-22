@@ -1,0 +1,16 @@
+# Gemelo Digital Box Rojo
+
+Modelo de gemelo digital (simulación de eventos discretos + fisiología simplificada) de la atención a un paciente triado **ROJO** por el Sistema de Triaje Manchester, desde la llegada a urgencias hasta la decisión de ingreso y el traslado a UCI.
+
+Abrir `gemelo-box-rojo/index.html` en un navegador (no requiere instalación).
+
+## Qué incluye
+- **3 casos**: shock séptico, politraumatismo grave y PCR recuperada (con SCACEST o sin él).
+- **Monitor en vivo**: FC, PANI/PAM, SpO₂, FR, temperatura, GCS, lactato, NEWS2, índice de shock y qSOFA, con alarmas y tendencias.
+- **Cronograma (Gantt)** de actividades con esperas, recursos y predicción del resto del episodio.
+- **Recursos**: enfermería de triaje y del box, médico/a de urgencias, TCAE, celador/a, intensivista, radiología y TC.
+- **Indicadores**: triaje, primera valoración médica, antibiótico ≤ 60 min, TC ≤ 60 min, ECG ≤ 10 min, respuesta del intensivista, decisión de ingreso y boarding.
+- **¿Y si…?**: número de enfermeras, ocupación de la UCI, respuesta del intensivista, presión asistencial, laboratorio y activación de código.
+- **Monte Carlo**: distribución del tiempo hasta UCI, desglose del tiempo, cuellos de botella y cumplimiento de objetivos, con comparación frente a una referencia.
+
+Es un modelo docente y de mejora de procesos: los parámetros son orientativos y deben calibrarse con datos locales.
