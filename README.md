@@ -16,3 +16,9 @@ Abrir `gemelo-box-rojo/index.html` en un navegador (no requiere instalación).
 - **Datos del centro**: plantilla CSV, carga del archivo (se procesa solo en el navegador), calibración automática de esperas y probabilidades, y validación de lo simulado frente a lo real. Ver `gemelo-box-rojo/datos/README.md`.
 
 Es un modelo docente y de mejora de procesos: los parámetros son orientativos y deben calibrarse con datos locales.
+
+---
+
+# Sigilo (iOS)
+
+App de mensajería cifrada de extremo a extremo para iPhone, con texto, fotos, vídeos y audios. Ver `Sigilo/README.md`.
