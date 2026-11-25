@@ -22,3 +22,9 @@ Es un modelo docente y de mejora de procesos: los parámetros son orientativos y
 # Sigilo (iOS)
 
 App de mensajería cifrada de extremo a extremo para iPhone, con texto, fotos, vídeos y audios. Ver `Sigilo/README.md`.
+
+---
+
+# Trino (iOS)
+
+Identificador de sonidos de aves y animales, en directo o desde un archivo. Aprende sonidos nuevos: cada uno necesita 4 muestras coherentes y la que es distinta se elimina. Ver `Trino/README.md`.
