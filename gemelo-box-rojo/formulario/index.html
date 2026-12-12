@@ -1,0 +1,583 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Registro Box Rojo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: hoja de registro clínico. Pestañas Nuevo episodio / Registros; el formulario sigue el orden real del
+   episodio (seis bloques) con un panel de comprobaciones al lado (debajo en móvil) y una barra fija de guardado. */
+:root{
+  --bg:#ECEFF2; --surface:#FFFFFF; --surface-2:#F4F6F8; --ink:#131B23; --muted:#56626D; --line:#D2D9E0;
+  --accent:#C8102E; --accent-ink:#FFFFFF; --focus:#2463C7;
+  --ok:#17804A; --warn:#A86400; --bad:#C8102E; --info:#2463C7;
+  --mts-r:#D7191C;
+  --f-disp:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1318; --surface:#151E26; --surface-2:#1A242D; --ink:#E2E8ED; --muted:#93A0AB; --line:#29353F;
+    --accent:#FF4B5C; --accent-ink:#1A0508; --focus:#6FA0F5;
+    --ok:#3CC57E; --warn:#F0A73A; --bad:#FF5C6C; --info:#6FA0F5; --mts-r:#FF4B4E; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1318; --surface:#151E26; --surface-2:#1A242D; --ink:#E2E8ED; --muted:#93A0AB; --line:#29353F;
+  --accent:#FF4B5C; --accent-ink:#1A0508; --focus:#6FA0F5;
+  --ok:#3CC57E; --warn:#F0A73A; --bad:#FF5C6C; --info:#6FA0F5; --mts-r:#FF4B4E; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 120px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--f-disp);font-weight:600;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:1.9rem;line-height:1.05}
+h2{font-size:1.2rem;text-transform:uppercase;letter-spacing:.06em}
+.eyebrow{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:8px 13px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:40px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.small{padding:4px 9px;min-height:32px;font-size:.84rem}
+.btn[disabled]{opacity:.5;cursor:default}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+header.top p{margin:4px 0 0;color:var(--muted);max-width:68ch;font-size:.9rem}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;font-weight:600;color:var(--muted);font-size:.95rem}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .n{font-family:var(--f-mono);font-size:.75rem;margin-left:4px;color:var(--muted)}
+.banner{font-size:.84rem;border:1px solid var(--line);border-left:4px solid var(--info);border-radius:var(--r);padding:9px 12px;background:var(--surface)}
+.banner.warn{border-left-color:var(--warn)}
+.banner:empty{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media (max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.form{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.sec-head .num{font-family:var(--f-mono);font-size:.78rem;color:var(--accent);font-weight:600}
+.sec-head p{margin:0;font-size:.8rem;color:var(--muted)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px 16px}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f > label,.f > .lbl{font-size:.86rem;font-weight:500;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.f small{font-size:.72rem;color:var(--muted);font-weight:400}
+.tag{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:3px;border:1px solid currentColor}
+.tag.req{color:var(--bad)} .tag.rec{color:var(--info)}
+input[type=text],input[type=number],input[type=time],input[type=datetime-local],select{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:8px 9px;min-height:40px;width:100%;min-width:0}
+input:focus,select:focus{border-color:var(--focus)}
+.tf-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:5px;align-items:center}
+.tf-row select{width:auto;padding:8px 4px;font-size:.82rem}
+.tf-row .btn{min-height:40px;padding:6px 9px;font-size:.84rem}
+.f.filled input[type=time],.f.filled input[type=datetime-local]{border-color:var(--ok)}
+.f.err input{border-color:var(--bad)}
+.f .msg{font-size:.74rem;color:var(--bad)}
+.f .msg:empty{display:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;min-height:40px}
+.seg label{flex:1;text-align:center;padding:8px 4px;cursor:pointer;font-size:.88rem;border-right:1px solid var(--line);position:relative;display:flex;align-items:center;justify-content:center}
+.seg label:last-child{border-right:0}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg);font-weight:600}
+.seg label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:-2px}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.cases{grid-template-columns:minmax(0,1fr)}}
+.case{border:1px solid var(--line);border-radius:var(--r);padding:9px 11px;cursor:pointer;display:flex;flex-direction:column;position:relative;background:var(--surface)}
+.case input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.case b{font-family:var(--f-disp);font-size:1.05rem;font-weight:600}
+.case span{font-size:.76rem;color:var(--muted)}
+.case:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.case:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.idbox{display:flex;gap:6px;align-items:center}
+.idbox input{font-family:var(--f-mono);letter-spacing:.04em}
+[data-cases].off{display:none}
+.side{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:920px){.side{position:static}}
+.meter{height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden;margin:8px 0 4px}
+.meter b{display:block;height:100%;background:var(--ok);width:0;transition:width .2s}
+.big{font-family:var(--f-disp);font-size:2rem;font-weight:600;line-height:1}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.82rem}
+.checks li{border-left:3px solid var(--line);padding:3px 0 3px 8px}
+.checks li.bad{border-left-color:var(--bad)} .checks li.warn{border-left-color:var(--warn)} .checks li.ok{border-left-color:var(--ok);color:var(--muted)}
+.kp{display:flex;flex-direction:column;gap:6px}
+.kp div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:.82rem;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.kp div:last-child{border-bottom:0}
+.kp b{font-family:var(--f-mono);font-weight:600}
+.kp small{grid-column:1/-1;color:var(--muted);font-size:.72rem}
+.kp .ok b{color:var(--ok)} .kp .bad b{color:var(--bad)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:5;
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar-in .st{flex:1;min-width:0;font-size:.84rem;color:var(--muted);display:flex;flex-direction:column;gap:1px}
+.bar-in{flex-wrap:nowrap}
+.bar-in .st b{color:var(--ink)}
+.toast{font-size:.84rem;color:var(--ok)}
+/* Registros */
+.list-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.list-tools .l{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+th{font-weight:500;color:var(--muted);font-size:.76rem}
+td.n{font-family:var(--f-mono);text-align:right}
+.pill{font-family:var(--f-mono);font-size:.7rem;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)}
+.empty{color:var(--muted);text-align:center;padding:28px 12px;font-size:.9rem}
+.confirm{display:inline-flex;gap:6px;align-items:center;font-size:.8rem;color:var(--bad)}
+.privacy{font-size:.78rem;color:var(--muted)}
+footer{font-size:.76rem;color:var(--muted);text-align:center}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <span class="eyebrow">Gemelo Digital Box Rojo · Recogida de datos</span>
+      <h1>Registro Box Rojo</h1>
+      <p>Un registro por paciente triado como <b style="color:var(--mts-r)">ROJO</b> con sospecha de ingreso en UCI. Las horas pueden anotarse en tiempo real con «Ahora» o después a partir de la historia clínica. La exportación genera el CSV que carga el gemelo.</p>
+    </div>
+  </header>
+  <div class="banner warn" id="banner"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabForm" aria-selected="true" aria-controls="viewForm" type="button">Episodio</button>
+    <button class="tab" role="tab" id="tabList" aria-selected="false" aria-controls="viewList" type="button">Registros<span class="n" id="nrec">0</span></button>
+  </div>
+
+  <section id="viewForm" role="tabpanel" aria-labelledby="tabForm">
+    <div class="grid">
+      <form class="form" id="form" autocomplete="off" novalidate></form>
+      <aside class="side">
+        <div class="card">
+          <span class="eyebrow">Completitud</span>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><span class="big mono" id="pct">0 %</span><span class="mono" style="font-size:.8rem;color:var(--muted)" id="pctN"></span></div>
+          <div class="meter"><b id="pctBar"></b></div>
+          <span style="font-size:.76rem;color:var(--muted)">Obligatorios y recomendados para el caso elegido</span>
+        </div>
+        <div class="card">
+          <h2 style="font-size:1rem;margin-bottom:8px">Comprobaciones</h2>
+          <ul class="checks" id="checks"></ul>
+        </div>
+        <div class="card">
+          <h2 style="font-size:1rem;margin-bottom:8px">Indicadores del episodio</h2>
+          <div class="kp" id="kpis"></div>
+        </div>
+        <p class="privacy">No anotes nombre, NHC, DNI ni fecha de nacimiento. La tabla que relaciona el identificador del episodio con la historia clínica debe quedarse en el hospital.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="viewList" role="tabpanel" aria-labelledby="tabList" hidden>
+    <div class="card">
+      <div class="list-tools">
+        <div class="l">
+          <select id="fCase" aria-label="Filtrar por caso"><option value="">Todos los casos</option><option value="sepsis">Shock séptico</option><option value="trauma">Politraumatismo</option><option value="pcr">PCR recuperada</option></select>
+          <select id="fState" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="completo">Completos</option><option value="incompleto">Incompletos</option></select>
+        </div>
+        <div class="l">
+          <button class="btn primary" id="exportCsv" type="button">Exportar CSV para el gemelo</button>
+        </div>
+      </div>
+      <div class="tbl"><table id="tbl"></table></div>
+      <div class="toast" id="listMsg" role="status" style="margin-top:8px"></div>
+    </div>
+  </section>
+  <footer>Los datos exportados tienen el mismo formato que la plantilla del Gemelo Digital Box Rojo y se cargan en su sección «Datos del centro».</footer>
+</div>
+
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <div class="st"><span id="barSt"><b>Nuevo episodio</b> · sin guardar</span><span class="toast" id="saveMsg" role="status"></span></div>
+    <button class="btn" id="btnNew" type="button">Nuevo</button>
+    <button class="btn primary" id="btnSave" type="button">Guardar</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, "0");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmin = m => { if (m == null || !isFinite(m)) return "—"; const r = Math.round(m); return r < 60 ? r + " min" : Math.floor(r / 60) + " h " + pad(r % 60); };
+
+/* ========================= Definición de ítems ========================= */
+const CASES = {
+  sepsis: { n: "Shock séptico", s: "Sepsis con hipotensión o hiperlactacidemia", mts: ["Adulto con mal estado general", "Shock"] },
+  trauma: { n: "Politraumatismo grave", s: "Traumatismo mayor con compromiso vital", mts: ["Traumatismo mayor", "Hemorragia exanguinante"] },
+  pcr:    { n: "PCR recuperada", s: "Recuperación de circulación espontánea", mts: ["Colapso en adulto", "Respiración inadecuada"] },
+};
+const SECS = [
+  { id: "ep",  n: "Episodio", d: "Identificación seudonimizada y contexto" },
+  { id: "tri", n: "Triaje Manchester", d: "Programa de triaje" },
+  { id: "box", n: "Box y valoración", d: "Historia clínica de urgencias" },
+  { id: "prb", n: "Pruebas", d: "Laboratorio, radiología y ECG" },
+  { id: "trt", n: "Tratamientos", d: "Registro de enfermería, farmacia y banco de sangre" },
+  { id: "uci", n: "Decisión y traslado a UCI", d: "Interconsulta, gestor de camas y admisión de UCI" },
+];
+/* Campos de hora: k, bloque, etiqueta, fuente, uso (rec/opt), casos (null = todos) */
+const TF = [
+  ["triaje_inicio", "tri", "Inicio del triaje", "programa de triaje", "rec"],
+  ["triaje_fin", "tri", "Fin del triaje (nivel asignado)", "programa de triaje", "rec"],
+  ["box_entrada", "box", "Entrada en el box de críticos", "historia de urgencias", "rec"],
+  ["primera_valoracion_medica", "box", "Primera valoración médica", "historia de urgencias", "rec"],
+  ["aviso_intensivista", "box", "Aviso al intensivista", "hoja de interconsulta", "rec"],
+  ["valoracion_intensivista", "box", "Valoración presencial del intensivista", "hoja de interconsulta", "rec"],
+  ["extraccion_analitica", "prb", "Extracción de la analítica", "enfermería / laboratorio", "rec"],
+  ["resultado_gasometria", "prb", "Resultado de gasometría o lactato", "gasómetro", "opt"],
+  ["resultado_laboratorio", "prb", "Resultado validado del laboratorio", "sistema del laboratorio", "rec"],
+  ["rx_peticion", "prb", "Petición de Rx portátil", "sistema de radiología", "opt"],
+  ["rx_realizada", "prb", "Rx realizada", "sistema de radiología", "opt"],
+  ["tc_peticion", "prb", "Petición de TC", "sistema de radiología", "opt"],
+  ["tc_inicio", "prb", "Entrada en la sala de TC", "sistema de radiología", "opt"],
+  ["tc_fin", "prb", "Salida de la sala de TC", "sistema de radiología", "opt"],
+  ["ecg_12d", "prb", "ECG de 12 derivaciones", "electrocardiógrafo", "rec", ["pcr"]],
+  ["antibiotico_administrado", "trt", "Primera dosis de antibiótico administrada", "registro de enfermería", "rec", ["sepsis"]],
+  ["noradrenalina_inicio", "trt", "Inicio de noradrenalina", "registro de enfermería", "opt"],
+  ["intubacion", "trt", "Intubación orotraqueal", "registro de enfermería", "opt"],
+  ["transfusion_inicio", "trt", "Inicio de la transfusión", "banco de sangre", "opt", ["trauma"]],
+  ["drenaje_toracico", "trt", "Drenaje torácico", "registro de enfermería", "opt", ["trauma"]],
+  ["coronariografia_inicio", "trt", "Inicio de la coronariografía", "hemodinámica", "opt", ["pcr"]],
+  ["decision_ingreso_uci", "uci", "Decisión de ingreso en UCI", "hoja de interconsulta", "rec"],
+  ["solicitud_cama_uci", "uci", "Solicitud de cama a UCI", "gestor de camas", "rec"],
+  ["cama_uci_asignada", "uci", "Cama de UCI confirmada", "gestor de camas", "rec"],
+  ["salida_box", "uci", "Salida física del box", "historia de urgencias", "rec"],
+  ["llegada_uci", "uci", "Llegada a UCI", "admisión de UCI", "rec"],
+].map(([k, s, l, h, u, c]) => ({ k, s, l, h, u, c: c || null }));
+const TFK = Object.fromEntries(TF.map(f => [f.k, f]));
+/* Mismo orden de columnas que la plantilla del gemelo */
+const COLS = ["episodio_id","caso","fecha_hora_llegada","triaje_inicio","triaje_fin","nivel_triaje","diagrama_mts","discriminador_mts","box_entrada","primera_valoracion_medica","extraccion_analitica","resultado_gasometria","resultado_laboratorio","rx_peticion","rx_realizada","tc_peticion","tc_inicio","tc_fin","antibiotico_administrado","noradrenalina_inicio","intubacion","transfusion_inicio","drenaje_toracico","ecg_12d","aviso_intensivista","valoracion_intensivista","decision_ingreso_uci","solicitud_cama_uci","cama_uci_asignada","salida_box","llegada_uci","coronariografia_inicio","destino","codigo_activado","enfermeras_box","ocupacion_uci_pct"];
+const ORDER = [ // pares que deben ir en orden cronológico
+  ["triaje_inicio", "triaje_fin"], ["triaje_fin", "box_entrada"], ["extraccion_analitica", "resultado_gasometria"], ["extraccion_analitica", "resultado_laboratorio"],
+  ["rx_peticion", "rx_realizada"], ["tc_peticion", "tc_inicio"], ["tc_inicio", "tc_fin"], ["aviso_intensivista", "valoracion_intensivista"],
+  ["decision_ingreso_uci", "solicitud_cama_uci"], ["solicitud_cama_uci", "cama_uci_asignada"], ["box_entrada", "salida_box"],
+  ["salida_box", "llegada_uci"], ["salida_box", "coronariografia_inicio"], ["coronariografia_inicio", "llegada_uci"],
+];
+const SOFT = [["cama_uci_asignada", "salida_box", "La salida del box es anterior a la cama asignada"], ["decision_ingreso_uci", "salida_box", "La salida del box es anterior a la decisión de ingreso"]];
+
+/* ========================= Construcción del formulario ========================= */
+function timeField(f){
+  const tag = f.u === "rec" ? `<span class="tag rec">Recomendado</span>` : "";
+  return `<div class="f" id="w_${f.k}" ${f.c ? `data-cases="${f.c.join(" ")}"` : ""}>
+    <label for="${f.k}">${f.l} ${tag}<small>${f.h}</small></label>
+    <div class="tf-row">
+      <input type="time" id="${f.k}" step="60" data-time="${f.k}">
+      <select id="${f.k}__d" aria-label="Día respecto a la llegada" data-day="${f.k}"><option value="0">día 0</option><option value="1">+1 día</option><option value="2">+2 días</option></select>
+      <button class="btn" type="button" data-now="${f.k}" title="Anotar la hora actual">Ahora</button>
+      <button class="btn" type="button" data-clear="${f.k}" title="Borrar" aria-label="Borrar ${f.l}">×</button>
+    </div><span class="msg" id="m_${f.k}"></span></div>`;
+}
+function buildForm(){
+  let h = "";
+  SECS.forEach((S, i) => {
+    h += `<section class="card" id="sec_${S.id}"><div class="sec-head"><span class="num">${i + 1}/6</span><h2>${S.n}</h2><p>${S.d}</p></div><div class="fields">`;
+    if (S.id === "ep"){
+      h += `<div class="f" style="grid-column:1/-1"><span class="lbl">Caso clínico <span class="tag req">Obligatorio</span></span><div class="cases" role="radiogroup" aria-label="Caso clínico">` +
+        Object.entries(CASES).map(([k, c]) => `<label class="case"><input type="radio" name="caso" value="${k}"><b>${c.n}</b><span>${c.s}</span></label>`).join("") + `</div></div>`;
+      h += `<div class="f"><label for="episodio_id">Identificador del episodio <span class="tag req">Obligatorio</span><small>seudónimo automático</small></label>
+            <div class="idbox"><input type="text" id="episodio_id" readonly><button class="btn" type="button" id="newId" title="Generar otro identificador">↻</button></div></div>`;
+      h += `<div class="f"><label for="fecha_hora_llegada">Llegada a urgencias (admisión) <span class="tag req">Obligatorio</span><small>programa de urgencias</small></label>
+            <div class="tf-row" style="grid-template-columns:minmax(0,1fr) auto"><input type="datetime-local" id="fecha_hora_llegada" step="60"><button class="btn" type="button" id="nowArr">Ahora</button></div><span class="msg" id="m_fecha_hora_llegada"></span></div>`;
+      h += `<div class="f"><label for="destino">Destino final <span class="tag rec">Recomendado</span></label><select id="destino"><option value="">Sin indicar</option><option value="UCI">UCI</option><option value="hemodinamica">Hemodinámica y después UCI</option><option value="quirofano">Quirófano</option><option value="exitus">Exitus en urgencias</option><option value="otro">Otro destino</option></select></div>`;
+      h += `<div class="f"><span class="lbl">Código activado o prealerta</span><div class="seg" role="radiogroup" aria-label="Código activado"><label>Sí<input type="radio" name="codigo_activado" value="si"></label><label>No<input type="radio" name="codigo_activado" value="no"></label><label>No consta<input type="radio" name="codigo_activado" value=""></label></div></div>`;
+      h += `<div class="f"><span class="lbl">Enfermeras asignadas al box</span><div class="seg" role="radiogroup" aria-label="Enfermeras asignadas al box">${["1", "2", "3", "4"].map(v => `<label>${v}<input type="radio" name="enfermeras_box" value="${v}"></label>`).join("")}</div></div>`;
+      h += `<div class="f"><label for="ocupacion_uci_pct">Ocupación de UCI al pedir cama (%) <span class="tag rec">Recomendado</span><small>censo de UCI</small></label><input type="number" id="ocupacion_uci_pct" min="0" max="120" step="1" inputmode="numeric" placeholder="p. ej. 85"></div>`;
+    }
+    if (S.id === "tri"){
+      h += `<div class="f"><label for="nivel_triaje">Nivel Manchester</label><select id="nivel_triaje"><option value="1">1 · Rojo (inmediato)</option><option value="2">2 · Naranja (reclasificado)</option></select></div>`;
+      h += `<div class="f"><label for="diagrama_mts">Diagrama de presentación</label><input type="text" id="diagrama_mts" list="dlDiag"></div>`;
+      h += `<div class="f"><label for="discriminador_mts">Discriminador</label><input type="text" id="discriminador_mts" list="dlDisc"></div>`;
+    }
+    h += TF.filter(f => f.s === S.id).map(timeField).join("");
+    h += `</div></section>`;
+  });
+  h += `<datalist id="dlDiag">${["Adulto con mal estado general", "Traumatismo mayor", "Colapso en adulto", "Disnea en adulto", "Inconsciencia en adulto"].map(x => `<option value="${x}">`).join("")}</datalist>`;
+  h += `<datalist id="dlDisc">${["Shock", "Hemorragia exanguinante", "Respiración inadecuada", "Compromiso de la vía aérea", "Convulsión actual", "Niño que no responde"].map(x => `<option value="${x}">`).join("")}</datalist>`;
+  $("#form").innerHTML = h;
+}
+
+/* ========================= Estado del formulario ========================= */
+let F = null;      // { id, caso, llegada:"YYYY-MM-DD HH:MM", times:{k:{t,d}}, other:{...}, existing:bool, created }
+let dirty = false;
+const newId = () => { const d = new Date(); const r = Array.from(crypto.getRandomValues(new Uint8Array(3))).map(b => b.toString(36).toUpperCase().padStart(2, "0")).join("").slice(0, 5); return `BR-${d.getFullYear()}${pad(d.getMonth() + 1)}-${r}`; };
+const blank = () => ({ id: newId(), caso: "", llegada: "", times: {}, other: { destino: "", codigo_activado: "", enfermeras_box: "", ocupacion_uci_pct: "", nivel_triaje: "1", diagrama_mts: "", discriminador_mts: "" }, existing: false, created: null });
+const toMin = s => { const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) / 60000 : null; };
+const fromMin = m => { const d = new Date(m * 60000); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
+const nowLocal = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+function absOf(k){
+  const x = F.times[k]; if (!x || !x.t) return "";
+  const a = toMin(F.llegada); if (a == null) return "";
+  const day0 = Math.floor(a / 1440) * 1440;
+  const [hh, mm] = x.t.split(":").map(Number);
+  return fromMin(day0 + x.d * 1440 + hh * 60 + mm);
+}
+function relOf(k){ if (k === "fecha_hora_llegada") return F.llegada ? 0 : null; const a = toMin(F.llegada), b = toMin(absOf(k)); return a == null || b == null ? null : b - a; }
+function toDoc(){
+  const d = { episodio_id: F.id, caso: F.caso, fecha_hora_llegada: F.llegada };
+  for (const f of TF) d[f.k] = absOf(f.k);
+  Object.assign(d, F.other);
+  return d;
+}
+function fromDoc(doc){
+  F = blank(); F.id = doc.episodio_id; F.caso = doc.caso || ""; F.llegada = doc.fecha_hora_llegada || ""; F.existing = true; F.created = doc._creado || null;
+  for (const k in F.other) if (doc[k] != null) F.other[k] = String(doc[k]);
+  const a = toMin(F.llegada);
+  for (const f of TF){
+    const m = toMin(doc[f.k]); if (m == null) continue;
+    const day0 = a == null ? Math.floor(m / 1440) * 1440 : Math.floor(a / 1440) * 1440;
+    const d = Math.max(0, Math.min(2, Math.floor((m - day0) / 1440)));
+    F.times[f.k] = { t: doc[f.k].slice(11, 16), d };
+  }
+}
+function fillForm(){
+  $("#episodio_id").value = F.id;
+  $("#newId").disabled = F.existing;
+  document.querySelectorAll('input[name="caso"]').forEach(r => { r.checked = r.value === F.caso; });
+  $("#fecha_hora_llegada").value = F.llegada ? F.llegada.replace(" ", "T") : "";
+  for (const f of TF){ const x = F.times[f.k]; $("#" + f.k).value = x ? x.t : ""; $("#" + f.k + "__d").value = x ? String(x.d) : "0"; }
+  $("#destino").value = F.other.destino; $("#ocupacion_uci_pct").value = F.other.ocupacion_uci_pct;
+  $("#nivel_triaje").value = F.other.nivel_triaje || "1"; $("#diagrama_mts").value = F.other.diagrama_mts; $("#discriminador_mts").value = F.other.discriminador_mts;
+  for (const n of ["codigo_activado", "enfermeras_box"]) document.querySelectorAll(`input[name="${n}"]`).forEach(r => { r.checked = r.value === F.other[n] && (F.other[n] !== "" || n === "codigo_activado"); });
+  dirty = false; refresh();
+}
+
+/* ========================= Comprobaciones e indicadores ========================= */
+const applies = f => !f.c || !F.caso || f.c.includes(F.caso);
+function evaluate(){
+  const req = [["episodio_id", !!F.id], ["caso", !!F.caso], ["fecha_hora_llegada", !!F.llegada]];
+  const rec = TF.filter(f => f.u === "rec" && applies(f)).map(f => [f.k, !!(F.times[f.k] && F.times[f.k].t)]);
+  rec.push(["destino", !!F.other.destino], ["ocupacion_uci_pct", F.other.ocupacion_uci_pct !== ""]);
+  const dest = F.other.destino;
+  const skipUci = dest === "quirofano" || dest === "exitus" || dest === "otro";
+  const recF = rec.filter(([k]) => !(skipUci && ["decision_ingreso_uci", "solicitud_cama_uci", "cama_uci_asignada", "llegada_uci", "ocupacion_uci_pct"].includes(k)));
+  const all = req.concat(recF), done = all.filter(x => x[1]).length;
+  const errs = {}, list = [];
+  if (!F.caso) list.push(["bad", "Elige el caso clínico."]);
+  if (!F.llegada) list.push(["bad", "Falta la hora de llegada: el resto de horas se calcula a partir de ella."]);
+  const hasTimes = Object.values(F.times).some(x => x && x.t);
+  for (const f of TF){
+    const r = relOf(f.k); if (r == null) continue;
+    if (r < 0){ errs[f.k] = "Anterior a la llegada"; }
+    else if (r > 1440 * 2) errs[f.k] = "Más de 48 h después de la llegada";
+  }
+  for (const [a, b] of ORDER){
+    const x = relOf(a), y = relOf(b); if (x == null || y == null) continue;
+    if (y < x){ errs[b] = errs[b] || `Anterior a «${TFK[a].l.toLowerCase()}»`; }
+  }
+  for (const k in errs) list.push(["bad", `${TFK[k].l}: ${errs[k].toLowerCase()}.`]);
+  for (const [a, b, txt] of SOFT){ const x = relOf(a), y = relOf(b); if (x != null && y != null && y < x) list.push(["warn", txt + ". Revisa si es correcto."]); }
+  for (const f of TF){ const r = relOf(f.k); if (r != null && r > 1440 && !errs[f.k]) list.push(["warn", `${f.l}: más de 24 h tras la llegada. El gemelo descarta intervalos de más de 24 h.`]); }
+  if ((dest === "UCI" || dest === "hemodinamica") && !(F.times.llegada_uci && F.times.llegada_uci.t)) list.push(["warn", "Destino UCI sin hora de llegada a UCI."]);
+  if (F.caso === "pcr" && dest === "hemodinamica" && !(F.times.coronariografia_inicio && F.times.coronariografia_inicio.t)) list.push(["warn", "Destino hemodinámica sin hora de coronariografía."]);
+  if (!hasTimes && F.llegada) list.push(["warn", "Aún no hay ninguna hora del episodio aparte de la llegada."]);
+  if (!list.length) list.push(["ok", "Sin incoherencias en las horas registradas."]);
+  return { pct: Math.round(done / all.length * 100), done, total: all.length, errs, list, complete: done === all.length && !Object.keys(errs).length && !!F.caso };
+}
+function kpis(){
+  const d = (a, b) => { const x = relOf(a), y = relOf(b); return x == null || y == null || y < x ? null : y - x; };
+  const key = F.caso === "sepsis" ? ["Triaje → antibiótico", d("triaje_fin", "antibiotico_administrado"), 60]
+    : F.caso === "trauma" ? ["Llegada → TC", d("fecha_hora_llegada", "tc_inicio"), 60]
+    : F.caso === "pcr" ? ["Llegada → ECG", d("fecha_hora_llegada", "ecg_12d"), 10] : null;
+  const rows = [
+    ["Llegada → fin del triaje", d("fecha_hora_llegada", "triaje_fin"), 10],
+    ["Triaje → primera valoración médica", (relOf("triaje_fin") != null && relOf("primera_valoracion_medica") != null) ? Math.max(0, relOf("primera_valoracion_medica") - relOf("triaje_fin")) : null, 5],
+    key,
+    ["Aviso → valoración intensivista", d("aviso_intensivista", "valoracion_intensivista"), 30],
+    ["Triaje → decisión de ingreso", d("triaje_fin", "decision_ingreso_uci"), 120],
+    ["Decisión → salida del box", d("decision_ingreso_uci", "salida_box"), 60],
+    ["Llegada → UCI", d("fecha_hora_llegada", "llegada_uci"), null],
+  ].filter(Boolean);
+  $("#kpis").innerHTML = rows.map(([l, v, t]) => {
+    const cls = v == null || t == null ? "" : v <= t ? "ok" : "bad";
+    return `<div class="${cls}"><span>${l}</span><b>${fmin(v)}</b><small>${t == null ? "informativo" : "objetivo ≤ " + t + " min"}${v != null && t != null ? (v <= t ? " · cumple" : " · fuera de objetivo") : ""}</small></div>`;
+  }).join("");
+}
+function refresh(){
+  document.querySelectorAll("[data-cases]").forEach(el => el.classList.toggle("off", !!F.caso && !el.dataset.cases.split(" ").includes(F.caso)));
+  const ev = evaluate();
+  $("#pct").textContent = ev.pct + " %"; $("#pctN").textContent = `${ev.done} de ${ev.total}`; $("#pctBar").style.width = ev.pct + "%";
+  $("#checks").innerHTML = ev.list.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join("");
+  for (const f of TF){
+    const w = $("#w_" + f.k); const has = !!(F.times[f.k] && F.times[f.k].t);
+    w.classList.toggle("filled", has && !ev.errs[f.k]); w.classList.toggle("err", !!ev.errs[f.k]);
+    $("#m_" + f.k).textContent = ev.errs[f.k] || (has && !F.llegada ? "Falta la hora de llegada" : "");
+  }
+  $("#barSt").innerHTML = `<b>${F.existing ? "Editando " + esc(F.id) : "Nuevo episodio"}</b> · ${ev.complete ? "completo" : ev.pct + " % completo"}${dirty ? " · cambios sin guardar" : ""}`;
+  kpis();
+  return ev;
+}
+
+/* ========================= Eventos del formulario ========================= */
+function wireForm(){
+  const form = $("#form");
+  form.addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset.time){
+      const k = t.dataset.time;
+      if (!t.value){ delete F.times[k]; }
+      else {
+        const lt = F.llegada ? F.llegada.slice(11, 16) : null;
+        const auto = lt && t.value < lt ? 1 : 0;
+        const prev = F.times[k];
+        const d = prev && prev.manual ? prev.d : auto;
+        F.times[k] = { t: t.value, d, manual: prev && prev.manual };
+        $("#" + k + "__d").value = String(d);
+      }
+    } else if (t.dataset.day){
+      const k = t.dataset.day; if (F.times[k]) F.times[k] = { ...F.times[k], d: +t.value, manual: true };
+    } else if (t.name === "caso"){
+      F.caso = t.value;
+      const c = CASES[F.caso];
+      if (c && !F.other.diagrama_mts){ F.other.diagrama_mts = c.mts[0]; $("#diagrama_mts").value = c.mts[0]; }
+      if (c && !F.other.discriminador_mts){ F.other.discriminador_mts = c.mts[1]; $("#discriminador_mts").value = c.mts[1]; }
+    } else if (t.id === "fecha_hora_llegada"){
+      F.llegada = t.value ? t.value.replace("T", " ").slice(0, 16) : "";
+    } else if (t.name === "codigo_activado" || t.name === "enfermeras_box"){
+      F.other[t.name] = t.value;
+    } else if (t.id in F.other){
+      F.other[t.id] = t.value.trim();
+    }
+    dirty = true; refresh();
+  });
+  form.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.now){
+      const k = b.dataset.now, now = nowLocal();
+      if (!F.llegada){ $("#m_" + k).textContent = "Anota primero la hora de llegada"; return; }
+      const a = toMin(F.llegada), n = toMin(now);
+      const d = Math.max(0, Math.min(2, Math.floor(n / 1440) - Math.floor(a / 1440)));
+      F.times[k] = { t: now.slice(11, 16), d, manual: true };
+      $("#" + k).value = F.times[k].t; $("#" + k + "__d").value = String(d);
+      dirty = true; refresh();
+    } else if (b.dataset.clear){
+      const k = b.dataset.clear; delete F.times[k]; $("#" + k).value = ""; $("#" + k + "__d").value = "0"; dirty = true; refresh();
+    } else if (b.id === "nowArr"){
+      F.llegada = nowLocal(); $("#fecha_hora_llegada").value = F.llegada.replace(" ", "T"); dirty = true; refresh();
+    } else if (b.id === "newId" && !F.existing){
+      F.id = newId(); $("#episodio_id").value = F.id; refresh();
+    }
+  });
+}
+
+/* ========================= Almacenamiento ========================= */
+let db = null, col = null, uid = null, canWrite = true, records = new Map(), localMode = false;
+const banner = t => { $("#banner").textContent = t; };
+async function initStore(){
+  let loadTimer = setTimeout(() => banner("No se puede conectar todavía con los registros guardados. Puedes seguir rellenando; guarda cuando vuelva la conexión."), 10000);
+  try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e){ db = null; }
+  if (!db){
+    clearTimeout(loadTimer); localMode = true;
+    banner("Modo sin conexión: los registros solo viven en esta pestaña. Exporta el CSV antes de cerrarla.");
+    renderList(); return;
+  }
+  try { const user = await window.claude.use("user"); if (user){ uid = await user.id(); const w = await user.can("data.write"); if (w === false) canWrite = false; } } catch (e){}
+  if (!canWrite){ banner("Tienes acceso de solo lectura: puedes consultar y exportar, pero no guardar episodios. Pide permiso de Colaborador a quien comparte esta página."); $("#btnSave").disabled = true; }
+  col = db.collection("episodios");
+  col.onSnapshot(snap => {
+    if (!snap.metadata.fromCache){ clearTimeout(loadTimer); if (canWrite) banner(""); }
+    records = new Map(snap.docs.map(d => [d.id, d.data()]));
+    renderList();
+  }, err => { clearTimeout(loadTimer); banner(err.code === "revoked" ? "Se ha retirado el acceso a los registros." : "No se pueden leer los registros (" + err.code + ")."); });
+}
+async function save(){
+  const ev = refresh();
+  const msg = $("#saveMsg");
+  if (!F.caso || !F.llegada){ msg.style.color = "var(--bad)"; msg.textContent = "Faltan el caso o la hora de llegada."; return false; }
+  if (!F.existing && records.has(F.id)){ F.id = newId(); $("#episodio_id").value = F.id; }
+  const nowIso = new Date().toISOString();
+  const doc = { ...toDoc(), _estado: ev.complete ? "completo" : "incompleto", _completitud: ev.pct, _errores: Object.keys(ev.errs).length, _creado: F.created || nowIso, _actualizado: nowIso, _autor: uid || null };
+  $("#btnSave").disabled = true;
+  try {
+    if (localMode) records.set(F.id, doc);
+    else await col.doc(F.id).set(doc);
+    F.existing = true; F.created = doc._creado; dirty = false;
+    $("#newId").disabled = true;
+    msg.style.color = "var(--ok)"; msg.textContent = `Guardado ${F.id}${ev.complete ? "" : " (incompleto)"}`;
+    if (localMode) renderList();
+    refresh(); return true;
+  } catch (e){
+    msg.style.color = "var(--bad)";
+    msg.textContent = e && e.code === "quota_exceeded" ? "Se ha llenado el espacio de registros: exporta y elimina episodios antiguos." :
+      e && e.code === "invalid_argument" ? "No tienes permiso para guardar en este registro." : "No se ha podido guardar. Inténtalo de nuevo.";
+    return false;
+  } finally { if (canWrite) $("#btnSave").disabled = false; }
+}
+async function removeRec(id){
+  try { if (localMode){ records.delete(id); renderList(); } else await col.doc(id).delete(); $("#listMsg").textContent = `Eliminado ${id}.`; if (F.id === id){ F = blank(); fillForm(); } }
+  catch (e){ $("#listMsg").textContent = "No se ha podido eliminar."; }
+}
+
+/* ========================= Lista de registros ========================= */
+let confirmId = null;
+function renderList(){
+  $("#nrec").textContent = records.size;
+  const fc = $("#fCase").value, fs = $("#fState").value;
+  const rows = [...records.values()].filter(r => (!fc || r.caso === fc) && (!fs || r._estado === fs))
+    .sort((a, b) => String(b.fecha_hora_llegada).localeCompare(String(a.fecha_hora_llegada)));
+  if (!records.size){
+    $("#tbl").innerHTML = `<tr><td class="empty">Aún no hay episodios registrados. Rellena el primero en la pestaña «Episodio» y pulsa Guardar.</td></tr>`;
+    return;
+  }
+  const dur = r => { const a = toMin(r.fecha_hora_llegada), b = toMin(r.llegada_uci); return a != null && b != null && b >= a ? fmin(b - a) : "—"; };
+  let h = `<thead><tr><th>Episodio</th><th>Caso</th><th>Llegada</th><th>Destino</th><th class="n">Llegada → UCI</th><th>Estado</th><th></th></tr></thead><tbody>`;
+  for (const r of rows){
+    const id = esc(r.episodio_id);
+    h += `<tr><td class="mono">${id}${uid && r._autor === uid ? ' <span style="color:var(--muted);font-size:.72rem">· tuyo</span>' : ""}</td><td>${esc((CASES[r.caso] || {}).n || r.caso)}</td><td class="mono">${esc(r.fecha_hora_llegada)}</td><td>${esc(r.destino || "—")}</td><td class="n">${dur(r)}</td>
+      <td><span class="pill ${r._estado === "completo" ? "ok" : "warn"}">${r._estado === "completo" ? "completo" : (r._completitud ?? 0) + " %"}${r._errores ? " · " + r._errores + " errores" : ""}</span></td>
+      <td>${confirmId === r.episodio_id
+        ? `<span class="confirm">¿Eliminar? <button class="btn small danger" type="button" data-del-yes="${id}">Eliminar</button><button class="btn small" type="button" data-del-no="1">Cancelar</button></span>`
+        : `<button class="btn small" type="button" data-edit="${id}">Abrir</button>${canWrite ? ` <button class="btn small" type="button" data-del="${id}" aria-label="Eliminar ${id}">Eliminar</button>` : ""}`}</td></tr>`;
+  }
+  if (!rows.length) h += `<tr><td colspan="7" class="empty">Ningún episodio coincide con el filtro.</td></tr>`;
+  $("#tbl").innerHTML = h + "</tbody>";
+}
+$("#tbl").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.edit){ const r = records.get(b.dataset.edit); if (r){ fromDoc(r); fillForm(); showTab("form"); window.scrollTo(0, 0); } }
+  else if (b.dataset.del){ confirmId = b.dataset.del; renderList(); }
+  else if (b.dataset.delNo){ confirmId = null; renderList(); }
+  else if (b.dataset.delYes){ const id = b.dataset.delYes; confirmId = null; removeRec(id); }
+});
+$("#fCase").onchange = renderList; $("#fState").onchange = renderList;
+
+/* ========================= Exportación CSV ========================= */
+let downloads = null;
+(async () => { try { downloads = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e){ downloads = null; } })();
+const cell = v => { v = v == null ? "" : String(v); return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+$("#exportCsv").onclick = async () => {
+  const fc = $("#fCase").value, fs = $("#fState").value;
+  const rows = [...records.values()].filter(r => (!fc || r.caso === fc) && (!fs || r._estado === fs));
+  const m = $("#listMsg");
+  if (!rows.length){ m.textContent = "No hay episodios que exportar con este filtro."; return; }
+  const csv = [COLS.join(";")].concat(rows.map(r => COLS.map(c => cell(r[c])).join(";"))).join("\n") + "\n";
+  const d = new Date(), name = `episodios_box_rojo_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.csv`;
+  if (downloads){
+    try { await downloads.save({ filename: name, data: "﻿" + csv }); m.textContent = `${rows.length} episodios exportados en ${name}.`; return; }
+    catch (e){ if (e && e.code === "declined"){ m.textContent = "Exportación cancelada."; return; } }
+  }
+  try { await navigator.clipboard.writeText(csv); m.textContent = `No se puede descargar desde esta vista: ${rows.length} episodios copiados al portapapeles en formato CSV. Pégalos en un archivo .csv.`; }
+  catch (e){ m.textContent = "No se puede descargar ni copiar desde esta vista."; }
+};
+
+/* ========================= Pestañas y barra ========================= */
+function showTab(t){
+  const f = t === "form";
+  $("#tabForm").setAttribute("aria-selected", f); $("#tabList").setAttribute("aria-selected", !f);
+  $("#viewForm").hidden = !f; $("#viewList").hidden = f; $("#bar").hidden = !f;
+  if (!f) renderList();
+}
+$("#tabForm").onclick = () => showTab("form");
+$("#tabList").onclick = () => showTab("list");
+let newArmed = false;
+$("#btnNew").onclick = () => {
+  if (dirty && !newArmed){ newArmed = true; $("#btnNew").textContent = "¿Descartar cambios?"; setTimeout(() => { newArmed = false; $("#btnNew").textContent = "Nuevo"; }, 3500); return; }
+  newArmed = false; $("#btnNew").textContent = "Nuevo"; $("#saveMsg").textContent = "";
+  F = blank(); fillForm(); window.scrollTo(0, 0);
+};
+$("#btnSave").onclick = save;
+window.addEventListener("beforeunload", e => { if (dirty){ e.preventDefault(); e.returnValue = ""; } });
+
+/* ========================= Arranque ========================= */
+buildForm(); wireForm(); F = blank(); fillForm(); renderList(); initStore();
+</script>
