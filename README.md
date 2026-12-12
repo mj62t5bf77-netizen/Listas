@@ -15,5 +15,6 @@ Abrir `gemelo-box-rojo/index.html` en un navegador (no requiere instalación).
 
 - **Datos del centro**: plantilla CSV, carga del archivo (se procesa solo en el navegador), calibración automática de esperas y probabilidades, y validación de lo simulado frente a lo real. Ver `gemelo-box-rojo/datos/README.md`.
 - **Formulario de recogida** (`gemelo-box-rojo/formulario/index.html`): registro de episodios por el personal, con horas en tiempo real («Ahora»), comprobación de coherencia, indicadores por episodio y exportación al CSV del gemelo.
+- **Apple Watch → Excel** (`gemelo-box-rojo/excel/`): libro `Registro_BoxRojo.xlsx` que recibe un evento por toque desde un atajo del reloj (vía Power Automate), reconstruye los episodios y calcula los indicadores. Guía en `ATAJO_APPLE_WATCH.md`.
 
 Es un modelo docente y de mejora de procesos: los parámetros son orientativos y deben calibrarse con datos locales.
