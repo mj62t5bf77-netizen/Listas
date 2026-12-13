@@ -86,3 +86,95 @@ Para tenerlo a un toque, pon el atajo como **complicación** en la esfera del re
 Si no tenéis la licencia Premium, el atajo puede enviar los mismos campos a un formulario que vuelque en una hoja de cálculo. Por ejemplo, un formulario de Google con envío a `formResponse` y su hoja de respuestas. Después, esas filas se pegan en la hoja Eventos.
 
 Úsalo solo si la política del centro permite ese servicio para datos de salud seudonimizados.
+
+## Lista exacta del atajo «Box Rojo» (acción por acción)
+
+Nombres de las acciones tal como aparecen en Atajos en español. `→ variable` significa añadir debajo **Definir variable** con ese nombre.
+
+```
+1  Texto  (vacío)                          → variable valor
+2  Texto  (vacío)                          → variable paciente
+3  Elegir del menú  «¿Box?»
+     Box 1 ─ Texto  Box 1
+     Box 2 ─ Texto  Box 2
+   Finalizar menú                          → variable box
+4  Elegir del menú  «¿Qué registras?»
+   ├ Llegada
+   │   Elegir del menú «Caso»
+   │     Sepsis ─ Texto sepsis
+   │     Trauma ─ Texto trauma
+   │     PCR    ─ Texto pcr
+   │   Finalizar menú                      → variable caso
+   │   Texto fecha_hora_llegada
+   ├ Triaje y box
+   │   Elegir del menú
+   │     Triaje: inicio        ─ Texto triaje_inicio
+   │     Triaje: fin           ─ Texto triaje_fin
+   │     Entrada en box        ─ Texto box_entrada
+   │     1.ª valoración médica ─ Texto primera_valoracion_medica
+   │   Finalizar menú
+   ├ Pruebas
+   │   Elegir del menú
+   │     Analítica extraída    ─ Texto extraccion_analitica
+   │     Gasometría resultado  ─ Texto resultado_gasometria
+   │     Laboratorio resultado ─ Texto resultado_laboratorio
+   │     Rx pedida             ─ Texto rx_peticion
+   │     Rx hecha              ─ Texto rx_realizada
+   │     TC pedida             ─ Texto tc_peticion
+   │     TC entra en sala      ─ Texto tc_inicio
+   │     TC sale de sala       ─ Texto tc_fin
+   │     ECG                   ─ Texto ecg_12d
+   │   Finalizar menú
+   ├ Tratamientos
+   │   Elegir del menú
+   │     Antibiótico           ─ Texto antibiotico_administrado
+   │     Noradrenalina         ─ Texto noradrenalina_inicio
+   │     Intubación            ─ Texto intubacion
+   │     Transfusión           ─ Texto transfusion_inicio
+   │     Drenaje torácico      ─ Texto drenaje_toracico
+   │   Finalizar menú
+   ├ UCI
+   │   Elegir del menú
+   │     Aviso a UCI           ─ Texto aviso_intensivista
+   │     Llega intensivista    ─ Texto valoracion_intensivista
+   │     Decisión de ingreso   ─ Texto decision_ingreso_uci
+   │     Cama pedida           ─ Texto solicitud_cama_uci
+   │     Cama asignada         ─ Texto cama_uci_asignada
+   │     Salida del box        ─ [¿Paciente?] + Texto salida_box
+   │     Llegada a UCI         ─ [¿Paciente?] + Texto llegada_uci
+   │     Coronariografía       ─ [¿Paciente?] + Texto coronariografia_inicio
+   │   Finalizar menú
+   │     [¿Paciente?] = Elegir del menú «¿Paciente?»
+   │                      Actual   ─ Texto actual
+   │                      Anterior ─ Texto anterior
+   │                    Finalizar menú → variable paciente
+   └ Datos
+       Elegir del menú
+         Destino ─ Elegir del menú: UCI / hemodinamica / quirofano / exitus / otro
+                   (cada opción: Texto con ese valor) → variable valor
+                   Texto destino
+         Código activado ─ Elegir del menú: si / no → variable valor
+                   Texto codigo_activado
+         Enfermeras ─ Elegir del menú: 1 / 2 / 3 / 4 → variable valor
+                   Texto enfermeras_box
+         Ocupación UCI ─ Solicitar entrada (Número) «Ocupación UCI %» → variable valor
+                   Texto ocupacion_uci_pct
+         Corregir caso ─ Elegir del menú: sepsis / trauma / pcr → variable valor
+                   Texto caso
+       Finalizar menú
+   Finalizar menú                          → variable hito
+5  Fecha actual
+6  Formatear fecha  · Personalizado: yyyy-MM-dd'T'HH:mm:ss   → variable hora
+7  Obtener contenido de URL
+     URL: (la URL HTTP POST del flujo)   Método: POST   Cuerpo: JSON
+     fecha_hora = hora · box = box · hito = hito · valor = valor
+     paciente = paciente · origen = Apple Watch
+8  Si  hito  es  fecha_hora_llegada
+     Obtener contenido de URL (igual que el 7, pero hito = caso y valor = caso)
+   Fin si
+9  Mostrar notificación  «✓ hito · hora»
+```
+
+Regla para que funcione: **la última acción de cada rama del menú es el Texto con la clave**. Así, «Resultado del menú» lleva la clave hasta el paso 4.
+
+Pruébalo antes en el iPhone: ejecútalo, comprueba que aparece la fila en la hoja Eventos y que la hoja Episodios crea el paciente. Después, actívalo en el reloj.
