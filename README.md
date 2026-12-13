@@ -18,3 +18,4 @@ Abrir `gemelo-box-rojo/index.html` en un navegador (no requiere instalación).
 - **Apple Watch → Excel** (`gemelo-box-rojo/excel/`): libro `Registro_BoxRojo.xlsx` que recibe un evento por toque desde un atajo del reloj (vía Power Automate), reconstruye los episodios y calcula los indicadores. Guía en `ATAJO_APPLE_WATCH.md`.
 
 Es un modelo docente y de mejora de procesos: los parámetros son orientativos y deben calibrarse con datos locales.
+- **Skill «box-rojo»** (`.claude/skills/box-rojo/`, empaquetada en `gemelo-box-rojo/box-rojo.skill`): genera el Excel, guía el atajo, analiza los datos (indicadores y calidad) y prepara el CSV del gemelo.
